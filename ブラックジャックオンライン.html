@@ -1,0 +1,4013 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>世界のアソビ大全51風 ブラックジャック</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #2c1a10;
+      background-image:
+        radial-gradient(ellipse at 50% 25%, rgba(255, 224, 178, 0.14) 0%, rgba(0, 0, 0, 0.58) 100%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 2px, transparent 2px, transparent 8px),
+        linear-gradient(180deg, #4b2e1b 0%, #2d1a0e 55%, #1d0f07 100%);
+      color: #fef3c7;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* 深緑のフェルトテーブル */
+    .wood-frame {
+      background: linear-gradient(145deg, #6b3e21 0%, #462612 50%, #2d1609 100%);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.75),
+        inset 0 2px 2px rgba(255, 224, 178, 0.28),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .felt-table {
+      background-color: #16593b;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(52, 168, 114, 0.36) 0%, rgba(14, 62, 41, 0.92) 78%, rgba(8, 40, 26, 0.98) 100%),
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+      background-size: 100% 100%, 6px 6px;
+      box-shadow:
+        inset 0 4px 22px rgba(0, 0, 0, 0.68),
+        inset 0 0 0 2px rgba(251, 191, 36, 0.28),
+        0 16px 38px rgba(0, 0, 0, 0.65);
+      border: 6px solid #59351d;
+    }
+
+    /* 立体木製・トークン風ボタン */
+    .wood-btn {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border: 2px solid #fef3c7;
+      box-shadow: 0 4px 0 #92400e, 0 6px 14px rgba(0, 0, 0, 0.45);
+      color: #1c1917;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .wood-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .wood-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #92400e, 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .wood-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .action-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .action-btn:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+    .action-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+    .action-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    /* トランプカード（四隅配置＆リアル質感） */
+    .playing-card {
+      position: relative;
+      width: 58px;
+      height: 84px;
+      border-radius: 10px;
+      background: linear-gradient(165deg, #ffffff 0%, #fdfbf7 70%, #efe9dc 100%);
+      border: 1.5px solid #d6cfc2;
+      box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .playing-card {
+        width: 66px;
+        height: 96px;
+        border-radius: 11px;
+      }
+    }
+
+    .playing-card.mini-card {
+      width: 40px;
+      height: 58px;
+      border-radius: 7px;
+    }
+
+    .card-corner-tl {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.95;
+    }
+
+    .card-corner-br {
+      position: absolute;
+      bottom: 4px;
+      right: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.95;
+      transform: rotate(180deg);
+    }
+
+    .card-center-suit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* カード裏面 */
+    .card-back {
+      background-color: #991b1b;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.14) 3px, transparent 3px, transparent 8px),
+        repeating-linear-gradient(-45deg, rgba(251, 191, 36, 0.18) 0px, rgba(251, 191, 36, 0.18) 3px, transparent 3px, transparent 8px),
+        radial-gradient(circle at 50% 50%, #b91c1c 0%, #7f1d1d 100%);
+      border: 2.5px solid #fef3c7;
+    }
+
+    /* 手札受け取りアニメーション（受け取った瞬間のみ） */
+    @keyframes cardReceivePop {
+      0% {
+        opacity: 0;
+        transform: translateY(-22px) scale(0.76);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .card-receive-anim {
+      animation: cardReceivePop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes bannerPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .banner-anim {
+      animation: bannerPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* torne / XMB風 シルクウェーブ＆浮遊トランプ背景 */
+    @keyframes lobbyBgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .lobby-backdrop {
+      background: linear-gradient(-45deg, #2b160a, #13462f, #4c2711, #19384a, #2f1a0d);
+      background-size: 320% 320%;
+      animation: lobbyBgShift 18s ease-in-out infinite;
+    }
+
+    @keyframes torneRibbonA {
+      0% { transform: translateX(-8%) translateY(0%) scaleY(1); }
+      50% { transform: translateX(6%) translateY(-4%) scaleY(1.12); }
+      100% { transform: translateX(-8%) translateY(0%) scaleY(1); }
+    }
+    @keyframes torneRibbonB {
+      0% { transform: translateX(7%) translateY(2%) scaleY(1.08); }
+      50% { transform: translateX(-7%) translateY(-3%) scaleY(0.92); }
+      100% { transform: translateX(7%) translateY(2%) scaleY(1.08); }
+    }
+    .torne-ribbon-a {
+      animation: torneRibbonA 16s ease-in-out infinite;
+    }
+    .torne-ribbon-b {
+      animation: torneRibbonB 21s ease-in-out infinite;
+    }
+
+    @keyframes floatCardDrift {
+      0% { transform: translateY(16px) rotate(var(--r-start, -12deg)); opacity: 0.2; }
+      50% { transform: translateY(-20px) rotate(var(--r-end, 10deg)); opacity: 0.38; }
+      100% { transform: translateY(16px) rotate(var(--r-start, -12deg)); opacity: 0.2; }
+    }
+    .floating-home-card {
+      animation: floatCardDrift 10s ease-in-out infinite;
+    }
+
+    @keyframes floatSuitDrift {
+      0% { transform: translateY(22px) rotate(-10deg) scale(0.95); opacity: 0.16; }
+      50% { transform: translateY(-26px) rotate(12deg) scale(1.06); opacity: 0.34; }
+      100% { transform: translateY(22px) rotate(-10deg) scale(0.95); opacity: 0.16; }
+    }
+    .floating-suit-item {
+      animation: floatSuitDrift 8.5s ease-in-out infinite;
+    }
+
+    /* ロード画面用プログレスバー＆スピナー */
+    @keyframes loadBarFill {
+      0% { width: 0%; }
+      65% { width: 82%; }
+      100% { width: 100%; }
+    }
+    .load-bar-anim {
+      animation: loadBarFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardSpinShuffle {
+      0% { transform: rotateY(0deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.08); }
+      100% { transform: rotateY(360deg) scale(1); }
+    }
+    .shuffle-card-anim {
+      animation: cardSpinShuffle 0.9s ease-in-out infinite;
+    }
+
+    /* 最終結果発表モーダル専用（豪華表彰台スタイル） */
+    .grand-finale-card {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.32) 0%, rgba(120, 53, 15, 0.25) 45%, rgba(17, 24, 39, 0.96) 100%),
+        linear-gradient(180deg, #3b1d0e 0%, #1c0f08 100%);
+      border: 4px solid #fbbf24;
+      box-shadow:
+        0 0 0 3px #78350f,
+        0 0 42px rgba(251, 191, 36, 0.45),
+        0 24px 54px rgba(0, 0, 0, 0.85);
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] w-full flex flex-col justify-between">
+
+  <!-- ==================== ホーム画面 ==================== -->
+  <div id="home-screen" class="lobby-backdrop relative min-h-[100dvh] w-full flex items-center justify-center p-3 sm:p-5 overflow-y-auto overflow-x-hidden">
+    <!-- torne風 シルクウェーブ＆浮遊トランプ背景 -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <svg class="torne-ribbon-a absolute -left-[15%] top-[18%] w-[130%] h-[42vh] opacity-35" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="torneGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.02" />
+            <stop offset="35%" stop-color="#fde68a" stop-opacity="0.24" />
+            <stop offset="70%" stop-color="#34d399" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#torneGrad1)" d="M0,160 C320,60 540,260 880,150 C1140,65 1300,190 1440,130 L1440,210 C1260,265 1080,145 840,215 C520,305 280,120 0,210 Z"></path>
+      </svg>
+      <svg class="torne-ribbon-b absolute -left-[15%] top-[46%] w-[130%] h-[38vh] opacity-30" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="torneGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.02" />
+            <stop offset="50%" stop-color="#bae6fd" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#torneGrad2)" d="M0,190 C360,270 640,80 980,180 C1200,240 1340,120 1440,165 L1440,220 C1300,185 1160,285 940,225 C610,135 340,310 0,230 Z"></path>
+      </svg>
+
+      <!-- 背景の浮遊カード -->
+      <div class="floating-home-card absolute left-[5%] top-[10%] w-10 h-14 rounded-lg bg-amber-50/90 border border-amber-300 shadow-lg flex flex-col items-center justify-center text-stone-900 font-black text-xs" style="--r-start:-16deg; --r-end:8deg;">
+        <span>♠A</span><span class="text-base">♠</span>
+      </div>
+      <div class="floating-home-card absolute right-[6%] top-[14%] w-10 h-14 rounded-lg bg-amber-50/90 border border-amber-300 shadow-lg flex flex-col items-center justify-center text-rose-600 font-black text-xs" style="--r-start:14deg; --r-end:-10deg; animation-delay:-2.5s;">
+        <span>♥K</span><span class="text-base">♥</span>
+      </div>
+      <div class="floating-home-card absolute left-[8%] bottom-[12%] w-10 h-14 rounded-lg bg-amber-50/90 border border-amber-300 shadow-lg flex flex-col items-center justify-center text-rose-600 font-black text-xs" style="--r-start:-10deg; --r-end:12deg; animation-delay:-4.2s;">
+        <span>♦Q</span><span class="text-base">♦</span>
+      </div>
+      <div class="floating-home-card absolute right-[8%] bottom-[14%] w-10 h-14 rounded-lg bg-amber-50/90 border border-amber-300 shadow-lg flex flex-col items-center justify-center text-stone-900 font-black text-xs" style="--r-start:12deg; --r-end:-12deg; animation-delay:-6s;">
+        <span>♣J</span><span class="text-base">♣</span>
+      </div>
+
+      <!-- 背景の浮遊トランプマーク（♠ ♥ ♦ ♣） -->
+      <div class="floating-suit-item absolute left-[16%] top-[24%] text-3xl sm:text-4xl font-black text-amber-200/70 drop-shadow" style="animation-delay:-1.2s;">♠</div>
+      <div class="floating-suit-item absolute right-[15%] top-[26%] text-3xl sm:text-4xl font-black text-rose-400/75 drop-shadow" style="animation-delay:-3.1s;">♥</div>
+      <div class="floating-suit-item absolute left-[18%] bottom-[26%] text-3xl sm:text-4xl font-black text-rose-300/75 drop-shadow" style="animation-delay:-5.0s;">♦</div>
+      <div class="floating-suit-item absolute right-[17%] bottom-[24%] text-3xl sm:text-4xl font-black text-emerald-200/70 drop-shadow" style="animation-delay:-6.8s;">♣</div>
+      <div class="floating-suit-item absolute left-[48%] top-[7%] text-2xl sm:text-3xl font-black text-amber-100/55 drop-shadow" style="animation-delay:-2.0s;">♠</div>
+      <div class="floating-suit-item absolute left-[46%] bottom-[7%] text-2xl sm:text-3xl font-black text-rose-300/60 drop-shadow" style="animation-delay:-4.4s;">♥</div>
+    </div>
+
+    <!-- 中央セットアップカード（大富豪と同じ木目フレーム＋フェルトマット） -->
+    <div class="relative z-10 wood-frame rounded-3xl p-2 sm:p-3 max-w-xl w-full border-4 border-amber-900/80 shadow-2xl">
+      <div class="felt-table rounded-2xl p-4 sm:p-6 flex flex-col items-center text-center border-0 shadow-none">
+        <!-- 上部カードゲームバッジ -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-950/75 border border-amber-400/50 text-amber-200 text-xs font-extrabold tracking-wider mb-1.5 shadow">
+          <span>♠ ♥ ♦ ♣ CARD GAME ♠ ♥ ♦ ♣</span>
+        </div>
+
+        <!-- 特別ボーナスバッジ -->
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[11px] font-black tracking-wide mb-1.5 shadow">
+          <span>✨ NATURAL 21 ＝ 2.5倍ボーナス！</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-black text-white drop-shadow mb-3 tracking-tight">
+          ブラックジャック
+        </h1>
+
+        <!-- モード切り替えタブ（3モード） -->
+        <div class="w-full grid grid-cols-3 gap-1.5 bg-black/45 p-1.5 rounded-2xl border border-amber-200/25 mb-3">
+          <button type="button" id="tab-mode-solo" onclick="switchGameMode('solo')"
+            class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black bg-amber-400 text-stone-950 shadow transition">
+            👤 一人用モード
+          </button>
+          <button type="button" id="tab-mode-party" onclick="switchGameMode('party')"
+            class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black text-amber-100 hover:bg-white/10 transition">
+            👥 1台で友だち対戦
+          </button>
+          <button type="button" id="tab-mode-online" onclick="switchGameMode('online')"
+            class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black text-amber-100 hover:bg-white/10 transition">
+            🌐 通信対戦
+          </button>
+        </div>
+
+        <!-- ========== 1. 一人用＆1台対戦の設定エリア ========== -->
+        <div id="local-setup-section" class="w-full flex flex-col">
+          <!-- あなたのアイコン選択バー（一人用モード時） -->
+          <div id="solo-avatar-box" class="w-full bg-black/35 border border-amber-200/25 rounded-2xl px-3.5 py-2.5 mb-3 flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-200 shrink-0">🎭 あなたのアイコン</span>
+            <div id="home-avatar-picker" class="flex items-center gap-1.5 flex-wrap justify-end">
+              <button type="button" onclick="selectPlayerAvatar('😊')" data-avatar="😊" class="avatar-opt w-8 h-8 rounded-xl bg-amber-400 text-stone-950 ring-2 ring-white text-base flex items-center justify-center shadow transition">😊</button>
+              <button type="button" onclick="selectPlayerAvatar('😎')" data-avatar="😎" class="avatar-opt w-8 h-8 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-base flex items-center justify-center border border-white/15 transition">😎</button>
+              <button type="button" onclick="selectPlayerAvatar('🐱')" data-avatar="🐱" class="avatar-opt w-8 h-8 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-base flex items-center justify-center border border-white/15 transition">🐱</button>
+              <button type="button" onclick="selectPlayerAvatar('🐰')" data-avatar="🐰" class="avatar-opt w-8 h-8 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-base flex items-center justify-center border border-white/15 transition">🐰</button>
+              <button type="button" onclick="selectPlayerAvatar('👑')" data-avatar="👑" class="avatar-opt w-8 h-8 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-base flex items-center justify-center border border-white/15 transition">👑</button>
+              <button type="button" onclick="selectPlayerAvatar('🔥')" data-avatar="🔥" class="avatar-opt w-8 h-8 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-base flex items-center justify-center border border-white/15 transition">🔥</button>
+            </div>
+          </div>
+
+          <!-- 友だち対戦メンバー設定ボックス（1台で友だち対戦時） -->
+          <div id="party-players-box" class="hidden w-full bg-black/35 border border-amber-200/25 rounded-2xl p-3 mb-3 flex flex-col gap-2 text-left">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-200">👥 友だちの人数（アイコンをタップで変更）</span>
+              <select id="select-party-count" onchange="selectPartyCount(Number(this.value))"
+                class="bg-stone-900/95 text-amber-100 border-2 border-amber-400/60 rounded-xl px-3 py-1 text-xs font-extrabold focus:outline-none cursor-pointer">
+                <option value="2" selected>2人で対戦</option>
+                <option value="3">3人で対戦</option>
+                <option value="4">4人で対戦</option>
+              </select>
+            </div>
+            <div id="party-players-editor" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <!-- 対戦設定ボックス -->
+          <div class="w-full bg-black/35 border border-amber-200/30 rounded-2xl p-3.5 sm:p-4 mb-3 flex flex-col gap-3 text-left">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div id="solo-player-count-wrap" class="flex flex-col gap-1">
+                <label for="select-player-count" class="text-xs font-extrabold text-amber-200 flex items-center gap-1">
+                  <span>👥</span><span>参加人数</span>
+                </label>
+                <select id="select-player-count" onchange="selectPlayerCount(Number(this.value))"
+                  class="w-full bg-stone-900/95 text-amber-100 border-2 border-amber-400/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold focus:outline-none focus:border-amber-300 cursor-pointer">
+                  <option value="2">2人（あなた＋親）</option>
+                  <option value="3">3人（＋CPU 1人）</option>
+                  <option value="4" selected>4人（＋CPU 2人）</option>
+                  <option value="5">5人（＋CPU 3人）</option>
+                </select>
+              </div>
+
+              <div id="round-select-wrap" class="flex flex-col gap-1">
+                <label for="select-max-rounds" class="text-xs font-extrabold text-amber-200 flex items-center gap-1">
+                  <span>🔄</span><span>ラウンド数</span>
+                </label>
+                <select id="select-max-rounds" onchange="selectMaxRounds(Number(this.value))"
+                  class="w-full bg-stone-900/95 text-amber-100 border-2 border-amber-400/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold focus:outline-none focus:border-amber-300 cursor-pointer">
+                  <option value="1">1 ラウンド</option>
+                  <option value="2">2 ラウンド</option>
+                  <option value="3">3 ラウンド</option>
+                  <option value="4">4 ラウンド</option>
+                  <option value="5" selected>5 ラウンド</option>
+                  <option value="6">6 ラウンド</option>
+                  <option value="7">7 ラウンド</option>
+                  <option value="8">8 ラウンド</option>
+                  <option value="9">9 ラウンド</option>
+                  <option value="10">10 ラウンド</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 参加メンバーリアルタイムプレビュー -->
+            <div class="pt-2 border-t border-white/10">
+              <div class="flex items-center justify-between text-[11px] font-bold text-amber-200/85 mb-1.5">
+                <span>🪑 テーブル参加メンバー</span>
+                <span class="text-amber-300 font-black">初期ポイント：全員 1,000 pt</span>
+              </div>
+              <div id="home-members-preview" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- スタート＆遊び方ボタン -->
+          <div class="w-full flex flex-col sm:flex-row gap-2.5">
+            <button onclick="startGameFromHome()" class="wood-btn flex-1 py-3.5 px-6 rounded-2xl text-base sm:text-lg font-black tracking-wide">
+              ▶ ゲームスタート！
+            </button>
+            <button onclick="openModal('rules-modal')" class="py-3 px-4 rounded-2xl bg-stone-900/85 hover:bg-stone-800 border-2 border-amber-300/50 text-amber-100 text-xs sm:text-sm font-extrabold transition shrink-0">
+              📖 遊び方
+            </button>
+          </div>
+        </div>
+
+        <!-- ========== 2. 通信対戦（PeerJS）エントリーエリア ========== -->
+        <div id="online-setup-section" class="hidden w-full flex flex-col gap-3 text-left">
+          <!-- 通信対戦バナー -->
+          <div class="bg-gradient-to-r from-emerald-950/90 via-teal-900/75 to-emerald-950/90 border border-emerald-300/45 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🌐</span>
+              <div>
+                <div class="text-xs sm:text-sm font-black text-emerald-100">オンライン通信対戦（PeerJS）</div>
+                <div class="text-[10px] sm:text-[11px] font-bold text-emerald-200/85">接続IDを共有して遠くの友だちとリアルタイム対戦！</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/60 text-emerald-200 text-[10px] font-black shrink-0">
+              2〜4人対応
+            </span>
+          </div>
+
+          <!-- ホスト＆ゲスト 2カラムカード -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- ホスト側（部屋を立てる） -->
+            <div class="bg-black/40 border-2 border-amber-300/50 rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 shadow">
+              <div>
+                <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/60 text-amber-200 text-[10px] font-black mb-1">
+                  <span>👑 ホスト（部屋を作る人）</span>
+                </div>
+                <div class="text-sm font-black text-white mb-0.5">🏠 部屋を立てる</div>
+                <p class="text-[11px] font-bold text-amber-100/80 leading-snug">
+                  接続IDを発行して待機ルームを作成します。ラウンド数などの設定も部屋の中で変更できます。
+                </p>
+              </div>
+              <button type="button" onclick="initiateHostOnlineRoom()" class="wood-btn w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black">
+                ✨ 接続IDを発行して部屋を立てる
+              </button>
+            </div>
+
+            <!-- ゲスト側（接続IDで参加） -->
+            <div class="bg-black/40 border-2 border-sky-300/45 rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 shadow">
+              <div>
+                <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-400/25 border border-sky-300/60 text-sky-200 text-[10px] font-black mb-1">
+                  <span>🎫 ゲスト（参加する人）</span>
+                </div>
+                <div class="text-sm font-black text-white mb-0.5">🔑 接続IDで入室</div>
+                <p class="text-[11px] font-bold text-sky-100/80 leading-snug mb-2">
+                  ホストから教えてもらった接続IDを入力して部屋へ参加します。
+                </p>
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="guest-room-id-input" maxlength="12" placeholder="例: BJ-A7K9"
+                    onkeydown="if(event.key==='Enter') initiateGuestJoinRoom()"
+                    class="w-full bg-stone-950/90 text-amber-200 border-2 border-sky-300/60 focus:border-amber-300 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-black uppercase tracking-wider focus:outline-none" />
+                  <button type="button" onclick="pasteGuestRoomId()" title="貼り付け"
+                    class="px-2.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-white/20 text-xs font-black text-amber-100 shrink-0">
+                    📋
+                  </button>
+                </div>
+              </div>
+              <button type="button" onclick="initiateGuestJoinRoom()"
+                class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-b from-sky-400 to-blue-600 hover:brightness-105 text-white border-2 border-sky-100 shadow-[0_3px_0_#1e3a8a] text-xs sm:text-sm font-black transition">
+                🚀 接続して入室する
+              </button>
+            </div>
+          </div>
+
+          <!-- 通信対戦 3ステップガイド + 遊び方ボタン -->
+          <div class="bg-black/30 border border-white/15 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="text-[10px] sm:text-[11px] font-bold text-amber-100/85 leading-snug">
+              <span class="text-amber-300 font-black">手順：</span>① ホストが接続ID発行 → ② ゲストがID入力で入室 → ③ 全員揃ったらスタート！
+            </div>
+            <button onclick="openModal('rules-modal')" class="py-1.5 px-3 rounded-xl bg-stone-900/90 hover:bg-stone-800 border border-amber-300/40 text-amber-100 text-[11px] font-extrabold shrink-0">
+              📖 遊び方
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 通信対戦：プロフィール設定オーバーレイ ==================== -->
+  <div id="online-profile-overlay" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="felt-table rounded-3xl max-w-md w-full p-5 sm:p-6 flex flex-col items-center text-center shadow-2xl banner-anim">
+      <div id="online-profile-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/60 text-emerald-200 text-xs font-black mb-2">
+        ✅ 部屋の準備が完了しました！
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white mb-1">プレイヤー設定</h2>
+      <p class="text-xs font-bold text-amber-100/85 mb-4">
+        通信対戦で使うアイコンとニックネームを設定してください
+      </p>
+
+      <!-- アイコン選択 -->
+      <div class="w-full bg-black/40 border border-amber-200/25 rounded-2xl p-3 mb-3">
+        <div class="text-xs font-extrabold text-amber-200 mb-2">🎭 アイコンを選択</div>
+        <div id="online-avatar-picker" class="flex items-center justify-center gap-2 flex-wrap">
+          <button type="button" onclick="selectOnlineAvatar('😊')" data-oavatar="😊" class="oavatar-opt w-10 h-10 rounded-xl bg-amber-400 text-stone-950 ring-2 ring-white text-xl flex items-center justify-center shadow">😊</button>
+          <button type="button" onclick="selectOnlineAvatar('😎')" data-oavatar="😎" class="oavatar-opt w-10 h-10 rounded-xl bg-stone-800 hover:bg-stone-700 text-xl flex items-center justify-center border border-white/15">😎</button>
+          <button type="button" onclick="selectOnlineAvatar('🐱')" data-oavatar="🐱" class="oavatar-opt w-10 h-10 rounded-xl bg-stone-800 hover:bg-stone-700 text-xl flex items-center justify-center border border-white/15">🐱</button>
+          <button type="button" onclick="selectOnlineAvatar('🐰')" data-oavatar="🐰" class="oavatar-opt w-10 h-10 rounded-xl bg-stone-800 hover:bg-stone-700 text-xl flex items-center justify-center border border-white/15">🐰</button>
+          <button type="button" onclick="selectOnlineAvatar('👑')" data-oavatar="👑" class="oavatar-opt w-10 h-10 rounded-xl bg-stone-800 hover:bg-stone-700 text-xl flex items-center justify-center border border-white/15">👑</button>
+          <button type="button" onclick="selectOnlineAvatar('🔥')" data-oavatar="🔥" class="oavatar-opt w-10 h-10 rounded-xl bg-stone-800 hover:bg-stone-700 text-xl flex items-center justify-center border border-white/15">🔥</button>
+        </div>
+      </div>
+
+      <!-- ニックネーム入力 -->
+      <div class="w-full bg-black/40 border border-amber-200/25 rounded-2xl p-3 mb-4 text-left">
+        <label for="online-nickname-input" class="block text-xs font-extrabold text-amber-200 mb-1.5">✏️ ニックネーム（8文字まで）</label>
+        <input type="text" id="online-nickname-input" maxlength="8" placeholder="プレイヤー"
+          onkeydown="if(event.key==='Enter') confirmOnlineProfileSetup()"
+          class="w-full bg-stone-950/90 text-white border-2 border-amber-300/60 focus:border-amber-300 rounded-xl px-3.5 py-2.5 text-sm font-black focus:outline-none" />
+      </div>
+
+      <button type="button" onclick="confirmOnlineProfileSetup()" class="wood-btn w-full py-3.5 px-6 rounded-2xl text-sm sm:text-base font-black">
+        🚪 待機ルームへ入る ▶
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 通信対戦：待機ルームオーバーレイ ==================== -->
+  <div id="online-lobby-overlay" class="hidden fixed inset-0 z-40 lobby-backdrop flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="wood-frame rounded-3xl p-2 sm:p-3 max-w-xl w-full border-4 border-amber-900/80 shadow-2xl banner-anim">
+      <div class="felt-table rounded-2xl p-4 sm:p-6 flex flex-col gap-3.5 border-0 shadow-none">
+        <!-- ヘッダー -->
+        <div class="flex items-center justify-between gap-2 border-b border-amber-200/20 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🌐</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-white leading-tight">通信対戦 待機ルーム</h2>
+              <div id="lobby-role-subtitle" class="text-[11px] font-bold text-amber-200/85">メンバーが集まるのを待っています...</div>
+            </div>
+          </div>
+          <span id="lobby-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/60 text-emerald-200 text-xs font-black">
+            🟢 参加者募集中
+          </span>
+        </div>
+
+        <!-- 接続ID表示＆コピー欄 -->
+        <div class="bg-black/45 border-2 border-amber-300/60 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div class="text-center sm:text-left">
+            <div class="text-[11px] font-extrabold text-amber-200">🔑 接続ID（このIDを友だちに共有）</div>
+            <div id="lobby-room-id-text" class="text-2xl sm:text-3xl font-black text-amber-300 tracking-widest select-all">
+              BJ-XXXX
+            </div>
+          </div>
+          <button type="button" id="lobby-copy-id-btn" onclick="copyOnlineRoomId()"
+            class="wood-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black shrink-0">
+            📋 IDをコピー
+          </button>
+        </div>
+
+        <!-- 参加メンバー一覧（最大4人） -->
+        <div class="bg-black/35 border border-amber-200/25 rounded-2xl p-3">
+          <div class="flex items-center justify-between text-xs font-extrabold text-amber-200 mb-2">
+            <span>🪑 参加メンバー（最大4人まで入室可能）</span>
+            <span id="lobby-member-count-text" class="text-amber-300 font-black">1 / 4 人</span>
+          </div>
+          <div id="lobby-members-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- ルーム設定欄（ホストは変更可能／ゲストは暗くロック表示） -->
+        <div id="lobby-settings-box" class="bg-black/35 border border-amber-200/25 rounded-2xl p-3 flex flex-col gap-2 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-200">⚙️ 対戦ルール設定</span>
+            <span id="lobby-settings-lock-badge" class="hidden px-2 py-0.5 rounded-full bg-stone-800 border border-white/20 text-[10px] font-black text-amber-200/80">
+              🔒 ホストのみ変更可能
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="flex flex-col gap-1">
+              <label for="lobby-max-rounds" class="text-[11px] font-bold text-amber-100/85">🔄 ラウンド数</label>
+              <select id="lobby-max-rounds" onchange="onHostLobbySettingChange()"
+                class="w-full bg-stone-900/95 text-amber-100 border border-amber-400/50 rounded-xl px-3 py-1.5 text-xs font-extrabold focus:outline-none">
+                <option value="1">1 ラウンド</option>
+                <option value="2">2 ラウンド</option>
+                <option value="3">3 ラウンド</option>
+                <option value="4">4 ラウンド</option>
+                <option value="5" selected>5 ラウンド</option>
+                <option value="6">6 ラウンド</option>
+                <option value="7">7 ラウンド</option>
+                <option value="8">8 ラウンド</option>
+                <option value="9">9 ラウンド</option>
+                <option value="10">10 ラウンド</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="lobby-fill-cpu" class="text-[11px] font-bold text-amber-100/85">🤖 空き席のCPU補充</label>
+              <select id="lobby-fill-cpu" onchange="onHostLobbySettingChange()"
+                class="w-full bg-stone-900/95 text-amber-100 border border-amber-400/50 rounded-xl px-3 py-1.5 text-xs font-extrabold focus:outline-none">
+                <option value="none" selected>人間メンバーのみで対戦</option>
+                <option value="fill4">4人になるまでCPU補充</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下部アクションボタン -->
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button type="button" onclick="leaveOnlineRoom()"
+            class="py-3 px-4 rounded-2xl bg-stone-800 hover:bg-stone-700 border border-white/20 text-xs sm:text-sm font-extrabold text-amber-100 shrink-0">
+            ← 退出する
+          </button>
+          <button type="button" id="lobby-start-btn" onclick="startOnlineGameAsHost()"
+            class="wood-btn flex-1 py-3 px-6 rounded-2xl text-sm sm:text-base font-black">
+            ▶ 通信対戦スタート！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== メインゲーム画面 ==================== -->
+  <div id="game-screen" class="hidden min-h-[100dvh] w-full flex flex-col justify-between">
+    <!-- 上部ヘッダー -->
+    <header class="w-full max-w-6xl mx-auto px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 bg-black/45 border border-amber-200/25 px-3 py-1.5 rounded-2xl shadow">
+        <span class="text-base sm:text-lg">🃏</span>
+        <div>
+          <div class="text-xs sm:text-sm font-black text-amber-200 leading-tight flex items-center gap-1.5">
+            <span>ブラックジャック</span>
+            <span id="online-header-badge" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/30 border border-emerald-300/60 text-emerald-200 text-[10px] font-black">🌐 通信中</span>
+          </div>
+          <div id="round-indicator" class="text-[11px] font-extrabold text-amber-300">ラウンド 1 / 5</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="toggleSound()" id="sound-btn" class="px-2.5 py-1.5 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs font-extrabold text-amber-100 transition">
+          🔊 音ON
+        </button>
+        <button onclick="openModal('rules-modal')" class="px-2.5 py-1.5 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs font-extrabold text-amber-100 transition">
+          📖 ルール
+        </button>
+        <button id="header-quit-btn" onclick="openModal('quit-modal')" class="px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-600 border border-rose-300/50 text-xs font-black text-white shadow transition">
+          終了
+        </button>
+      </div>
+    </header>
+
+    <!-- メインフェルトテーブル -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-2.5 sm:px-4 py-1.5 flex flex-col justify-between">
+      <div class="felt-table rounded-3xl flex-1 p-3 sm:p-5 flex flex-col justify-between gap-3 relative overflow-hidden">
+
+        <!-- 1. 上座（北）：親（ディーラー）エリア -->
+        <section class="flex flex-col items-center">
+          <div class="bg-black/40 border border-amber-200/25 rounded-2xl px-4 py-2.5 flex flex-col items-center min-w-[210px] sm:min-w-[250px] shadow">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="text-base">🤖</span>
+              <span class="text-xs sm:text-sm font-black text-amber-200">親（ディーラー）</span>
+              <span id="dealer-score" class="bg-stone-900/95 text-amber-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300/30">
+                合計: ?
+              </span>
+            </div>
+            <div id="dealer-cards" class="flex items-center justify-center gap-1.5 sm:gap-2 min-h-[84px] sm:min-h-[96px]"></div>
+          </div>
+        </section>
+
+        <!-- 中央ステータスメッセージバナー -->
+        <div class="min-h-[36px] flex items-center justify-center px-2">
+          <div id="status-banner" class="hidden px-4 py-1.5 rounded-full border text-xs sm:text-sm font-black shadow-lg banner-anim text-center"></div>
+        </div>
+
+        <!-- 2. 南・左右座席：左座席 ＋ 中央手前自分（または手番プレイヤー） ＋ 右座席 -->
+        <section class="w-full flex flex-col lg:flex-row items-center lg:items-end justify-center gap-2.5 sm:gap-4">
+          <!-- 左側座席 -->
+          <div id="cpu-seats-left" class="flex flex-wrap items-center justify-center gap-2"></div>
+
+          <!-- 中央手前メイン座席 -->
+          <div id="player-hands-wrapper" class="flex flex-wrap items-center justify-center gap-2.5"></div>
+
+          <!-- 右側座席 -->
+          <div id="cpu-seats-right" class="flex flex-wrap items-center justify-center gap-2"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 下部コントロールパネル -->
+    <footer class="w-full max-w-6xl mx-auto px-3 pt-1.5 pb-3">
+      <div class="bg-black/55 border border-amber-200/25 rounded-2xl px-3.5 py-2.5 shadow-xl">
+
+        <!-- フェーズ1：チャレンジポイント決定待機バー -->
+        <div id="phase-select-points" class="flex items-center justify-between gap-3">
+          <div id="footer-wager-status" class="text-xs sm:text-sm font-extrabold text-amber-200">
+            ✨ チャレンジptの決定待ち（所持：<span id="footer-points-display" class="text-amber-300 font-black">1000</span> pt）
+          </div>
+          <button id="reopen-wager-btn" onclick="openWagerOverlay()" class="wood-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black shrink-0">
+            ポイントを決める
+          </button>
+        </div>
+
+        <!-- フェーズ2：プレイ中アクションボタン -->
+        <div id="phase-playing" class="hidden flex flex-col gap-2">
+          <div id="playing-buttons-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- もう1枚引く -->
+            <button id="btn-hit" onclick="playerHit()"
+              class="action-btn py-2.5 px-3 rounded-xl bg-[#fcf8ee] text-stone-900 border-2 border-[#d6c7a9] shadow-[0_3px_0_#a8987a] text-xs sm:text-sm font-black">
+              🃏 もう1枚引く
+            </button>
+            <!-- ここで勝負 -->
+            <button id="btn-stand" onclick="playerStand()"
+              class="action-btn py-2.5 px-3 rounded-xl bg-gradient-to-b from-[#f6b93b] to-[#d98218] text-stone-950 border-2 border-[#fef0c7] shadow-[0_3px_0_#8c4a08] text-xs sm:text-sm font-black">
+              ✋ ここで勝負
+            </button>
+            <!-- 2倍アタック -->
+            <button id="btn-double" onclick="playerDouble()"
+              class="action-btn py-2.5 px-3 rounded-xl bg-gradient-to-b from-[#5e3a22] to-[#3d2312] text-amber-100 border-2 border-amber-300/60 shadow-[0_3px_0_#1f1007] text-xs sm:text-sm font-black">
+              🔥 2倍アタック
+            </button>
+            <!-- ペア分割 -->
+            <button id="btn-split" onclick="playerSplit()"
+              class="action-btn py-2.5 px-3 rounded-xl bg-gradient-to-b from-[#1f6f4a] to-[#12472f] text-amber-100 border-2 border-amber-300/75 shadow-[0_3px_0_#092619] text-xs sm:text-sm font-black">
+              ✂️ ペア分割
+            </button>
+          </div>
+          <div id="action-hint-text" class="text-[11px] font-bold text-amber-200/80 text-center"></div>
+        </div>
+
+        <!-- フェーズ3：ラウンド終了（中間経過バー） -->
+        <div id="phase-round-end" class="hidden flex items-center justify-between gap-3 bg-emerald-950/75 border border-emerald-400/45 rounded-xl px-3 py-2">
+          <div class="flex flex-col text-left">
+            <div id="round-end-title" class="text-xs sm:text-sm font-black text-emerald-200">
+              ✅ ラウンド 1 / 5 終了！
+            </div>
+            <div id="round-end-leader" class="text-[11px] font-bold text-amber-200/90">
+              現在の暫定1位：-
+            </div>
+          </div>
+          <button id="next-round-btn" onclick="prepareNextRound()" class="wood-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black shrink-0">
+            次のラウンドへ ▶
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== チャレンジポイント決定オーバーレイ ==================== -->
+  <div id="wager-overlay" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="felt-table rounded-3xl max-w-md w-full p-5 sm:p-6 flex flex-col items-center text-center shadow-2xl banner-anim">
+      <div class="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-extrabold tracking-wider mb-1.5">
+        ROUND <span id="wager-overlay-round">1 / 5</span>
+      </div>
+
+      <!-- 1台で友だち対戦用：誰の入力設定かを大きく強調するカード -->
+      <div id="wager-overlay-party-card" class="hidden w-full bg-gradient-to-r from-amber-500/25 via-amber-400/35 to-amber-500/25 border-2 border-amber-300 rounded-2xl p-2.5 sm:p-3 mb-2.5 shadow-lg">
+        <div id="wager-overlay-party-progress" class="flex items-center justify-center gap-1.5 flex-wrap mb-2"></div>
+        <div class="flex items-center justify-center gap-2.5">
+          <div id="wager-overlay-party-avatar" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-400 text-stone-950 border-2 border-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
+            😊
+          </div>
+          <div class="text-left">
+            <div id="wager-overlay-party-step" class="text-[11px] font-black text-amber-200 tracking-wide">
+              1 / 2人目の設定
+            </div>
+            <div id="wager-overlay-party-name" class="text-lg sm:text-xl font-black text-white drop-shadow leading-tight">
+              プレイヤー1 のポイント設定
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 通信対戦用：全員の決定状況チップ一覧 -->
+      <div id="wager-overlay-online-status" class="hidden w-full bg-black/35 border border-emerald-300/40 rounded-2xl p-2.5 mb-2.5">
+        <div class="text-[11px] font-extrabold text-emerald-200 mb-1.5">🌐 参加メンバーの決定状況</div>
+        <div id="wager-overlay-online-chips" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <h2 id="wager-overlay-title" class="text-xl sm:text-2xl font-black text-white mb-1">チャレンジptを決定</h2>
+      <p id="wager-overlay-subtitle" class="text-xs font-bold text-emerald-100/85 mb-4">
+        現在の所持ポイント：<span id="wager-overlay-points" class="text-amber-300 font-black">1000</span> pt
+      </p>
+
+      <!-- ステッパー操作部 -->
+      <div id="wager-stepper-box" class="w-full bg-black/40 border border-amber-200/30 rounded-2xl p-3.5 mb-4 flex items-center justify-between gap-2">
+        <button id="btn-wager-min" type="button" onclick="setMinChallengePoints()"
+          class="px-2.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-35 border border-white/15 text-xs font-black text-amber-200">
+          MIN
+        </button>
+        <button id="btn-wager-down" type="button"
+          onmousedown="startWagerHold(-50)" onmouseup="stopWagerHold()" onmouseleave="stopWagerHold()"
+          ontouchstart="event.preventDefault(); startWagerHold(-50)" ontouchend="stopWagerHold()"
+          class="w-11 h-11 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-35 border border-amber-300/40 text-lg font-black text-amber-200 flex items-center justify-center">
+          −
+        </button>
+
+        <div class="flex flex-col items-center px-2">
+          <span class="text-[10px] font-extrabold text-amber-200/75">チャレンジpt</span>
+          <div class="text-2xl sm:text-3xl font-black text-amber-300 tracking-tight">
+            <span id="stepper-wager-value">100</span> <span class="text-sm">pt</span>
+          </div>
+        </div>
+
+        <button id="btn-wager-up" type="button"
+          onmousedown="startWagerHold(50)" onmouseup="stopWagerHold()" onmouseleave="stopWagerHold()"
+          ontouchstart="event.preventDefault(); startWagerHold(50)" ontouchend="stopWagerHold()"
+          class="w-11 h-11 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-35 border border-amber-300/40 text-lg font-black text-amber-200 flex items-center justify-center">
+          ＋
+        </button>
+        <button id="btn-wager-max" type="button" onclick="setMaxChallengePoints()"
+          class="px-2.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-35 border border-white/15 text-xs font-black text-amber-200">
+          MAX
+        </button>
+      </div>
+
+      <button id="deal-btn" type="button" onclick="startRound()" class="wood-btn w-full py-3.5 px-6 rounded-2xl text-sm sm:text-base font-black">
+        決定してカードを配る
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ロード画面オーバーレイ ==================== -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-50 lobby-backdrop flex items-center justify-center p-4">
+    <div class="felt-table rounded-3xl max-w-sm w-full p-6 flex flex-col items-center text-center shadow-2xl">
+      <div class="w-14 h-20 rounded-xl card-back shadow-xl shuffle-card-anim mb-4 flex items-center justify-center">
+        <span class="text-2xl drop-shadow">🃏</span>
+      </div>
+      <div id="loading-title" class="text-base sm:text-lg font-black text-white mb-1">テーブルを準備しています...</div>
+      <div id="loading-subtitle" class="text-xs font-bold text-amber-200/85 mb-4">しばらくお待ちください</div>
+      <div class="w-full h-2.5 bg-black/50 rounded-full overflow-hidden border border-amber-200/30">
+        <div id="loading-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 rounded-full"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 遊び方モーダル ==================== -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="felt-table rounded-3xl max-w-md w-full p-5 sm:p-6 flex flex-col gap-3 text-left shadow-2xl max-h-[88dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-amber-200/20 pb-2">
+        <h3 class="text-lg font-black text-amber-200">📖 ブラックジャックの遊び方</h3>
+        <button onclick="closeModal('rules-modal')" class="w-8 h-8 rounded-full bg-black/40 hover:bg-black/65 text-amber-100 font-black">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm text-emerald-50/90 leading-relaxed font-medium">
+        <p><strong class="text-amber-300">🎯 基本ルール：</strong>カードの合計を「21」に近づけ、親（ディーラー）より高い数字を目指します。21を超えると「オーバー」になります。</p>
+        <p><strong class="text-amber-300">🔢 カードの数え方：</strong>2〜10は数字通り、J・Q・Kは「10」、A（エース）は「1」または「11」の有利な方で自動計算されます。</p>
+        <p><strong class="text-amber-300">✨ ナチュラル21：</strong>最初の2枚で「A＋10点札」の21が完成すると、チャレンジptの<strong>2.5倍</strong>のスコアを獲得！</p>
+        <p><strong class="text-amber-300">🔥 2倍アタック：</strong>最初の2枚のとき、チャレンジptを2倍にしてカードを<strong>1枚だけ</strong>追加して勝負します。</p>
+        <p><strong class="text-amber-300">✂️ ペア分割：</strong>最初の2枚が同じ数字（または10点札同士）のとき、手札を2つに分けてそれぞれで勝負できます。</p>
+        <p><strong class="text-amber-300">👀 観戦続行：</strong>自分のポイントが0ptになっても、他のプレイヤーが残っていれば最終ラウンドまで観戦しながら見守れます。</p>
+      </div>
+      <button onclick="closeModal('rules-modal')" class="wood-btn w-full py-2.5 rounded-xl text-sm font-black mt-1">
+        とじる
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 終了確認モーダル ==================== -->
+  <div id="quit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="felt-table rounded-3xl max-w-sm w-full p-5 sm:p-6 flex flex-col items-center text-center gap-3 shadow-2xl">
+      <div class="text-3xl">🏁</div>
+      <h3 class="text-lg font-black text-white">対戦を終了しますか？</h3>
+      <p class="text-xs font-bold text-emerald-100/85">
+        現在の所持ポイントと順位で結果発表へ進みます。
+      </p>
+      <div class="w-full grid grid-cols-2 gap-2.5 mt-2">
+        <button onclick="closeModal('quit-modal')" class="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-white/20 text-xs sm:text-sm font-extrabold text-amber-100">
+          つづける
+        </button>
+        <button onclick="confirmQuitGame()" class="py-2.5 px-3 rounded-xl bg-rose-700 hover:bg-rose-600 border border-rose-300/50 text-xs sm:text-sm font-black text-white shadow">
+          終了して結果を見る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 最終結果モーダル ==================== -->
+  <div id="final-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="grand-finale-card rounded-3xl max-w-md w-full p-6 flex flex-col items-center text-center banner-anim relative overflow-hidden">
+      <div class="px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-stone-950 text-[11px] font-black tracking-widest uppercase shadow mb-2">
+        🎊 GRAND FINALE • 最終結果発表 🎊
+      </div>
+      <div id="final-trophy" class="text-5xl mb-1 drop-shadow">🏆</div>
+      <div id="final-rank-text" class="text-xs font-black text-amber-300 tracking-wider uppercase mb-1">FINAL RESULT</div>
+      <h2 id="final-score-text" class="text-2xl sm:text-3xl font-black text-white drop-shadow mb-1.5">1,000 pt</h2>
+      <p id="final-comment" class="text-xs sm:text-sm font-bold text-amber-100/90 mb-4"></p>
+
+      <!-- 最終順位表彰台リスト -->
+      <div id="final-standings-list" class="hidden w-full bg-black/50 border-2 border-amber-300/45 rounded-2xl p-3 mb-4 flex flex-col gap-1.5 text-left"></div>
+
+      <div id="final-buttons-grid" class="w-full grid grid-cols-2 gap-2.5">
+        <button id="final-home-btn" onclick="backToHomeFromGame()" class="py-3 px-4 rounded-2xl bg-stone-800 hover:bg-stone-700 border border-white/25 text-xs sm:text-sm font-extrabold text-amber-100">
+          🏠 ホームへ戻る
+        </button>
+        <button id="final-replay-btn" onclick="handleFinalReplayClick()" class="wood-btn py-3 px-4 rounded-2xl text-xs sm:text-sm font-black">
+          🔄 もう一度遊ぶ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_POINTS = 1000;
+    const SUITS = [
+      { key: 'S', symbol: '♠', color: 'text-stone-900' },
+      { key: 'H', symbol: '♥', color: 'text-rose-600' },
+      { key: 'D', symbol: '♦', color: 'text-rose-600' },
+      { key: 'C', symbol: '♣', color: 'text-stone-900' }
+    ];
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+    const CPU_PROFILES = [
+      { name: 'CPU 1', icon: '🦊', style: 'aggressive' },
+      { name: 'CPU 2', icon: '🐼', style: 'tactical' },
+      { name: 'CPU 3', icon: '🐶', style: 'active' }
+    ];
+    const AVATAR_CHOICES = ['😊', '😎', '🐱', '🐰', '👑', '🔥'];
+
+    let selectedGameMode = 'solo'; // 'solo' | 'party' | 'online'
+    let selectedPlayerCount = 4;
+    let selectedPartyCount = 2;
+    let selectedMaxRounds = 5;
+    let selectedPlayerAvatar = '😊';
+    let partySetupProfiles = [
+      { name: 'プレイヤー1', icon: '😊' },
+      { name: 'プレイヤー2', icon: '😎' },
+      { name: 'プレイヤー3', icon: '🐱' },
+      { name: 'プレイヤー4', icon: '🐰' }
+    ];
+    let soundEnabled = true;
+
+    /* ==================== PeerJS + ローカルリレー通信対戦ステート ==================== */
+    const net = {
+      active: false,
+      isHost: false,
+      roomId: '',
+      peer: null,
+      hostConn: null,
+      guestConns: new Map(), // peerId -> DataConnection
+      bc: null, // 同一ブラウザ別タブ用フォールバック
+      myClientId: 'bj_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36),
+      mySeat: 0,
+      myIcon: '😊',
+      myName: 'プレイヤー1',
+      pendingRole: 'host', // 'host' | 'guest'
+      pendingJoinRoomId: '',
+      inMatch: false,
+      members: [], // [{ clientId, peerId, name, icon, isHost, isCpu, seat }]
+      settings: {
+        maxRounds: 5,
+        fillCpu: 'none'
+      },
+      heartbeatTimer: null
+    };
+
+    let state = {
+      mode: 'solo',
+      round: 1,
+      maxRounds: 5,
+      playerCount: 4,
+      playerAvatar: '😊',
+      points: INITIAL_POINTS,
+      selectedWager: 100,
+      deck: [],
+      dealerHand: [],
+      dealerHidden: true,
+      playerHands: [],
+      activeHandIndex: 0,
+      cpuPlayers: [],
+      humanPlayers: [],
+      wagerTurnIndex: 0,
+      playingHumanIndex: 0,
+      lastDealtTarget: null,
+      phase: 'select'
+    };
+
+    /* ==================== Web Audio API 効果音 ==================== */
+    const SoundFX = {
+      ctx: null,
+      ensure() {
+        if (!soundEnabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        return this.ctx;
+      },
+      tone(freq, type, duration, gainVal = 0.08, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      card() {
+        this.tone(540, 'triangle', 0.06, 0.07);
+        this.tone(780, 'sine', 0.05, 0.04, 0.02);
+      },
+      token() {
+        this.tone(920, 'sine', 0.07, 0.06);
+        this.tone(1240, 'sine', 0.08, 0.05, 0.03);
+      },
+      select() {
+        this.tone(660, 'sine', 0.06, 0.05);
+      },
+      win() {
+        this.tone(523.25, 'triangle', 0.14, 0.09, 0);
+        this.tone(659.25, 'triangle', 0.14, 0.09, 0.09);
+        this.tone(783.99, 'triangle', 0.18, 0.1, 0.18);
+        this.tone(1046.5, 'triangle', 0.28, 0.11, 0.27);
+      },
+      lose() {
+        this.tone(330, 'sawtooth', 0.16, 0.06, 0);
+        this.tone(246.94, 'sawtooth', 0.24, 0.06, 0.12);
+      }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-btn');
+      if (btn) btn.textContent = soundEnabled ? '🔊 音ON' : '🔇 音OFF';
+      if (soundEnabled) SoundFX.select();
+    }
+
+    /* ==================== ホーム設定制御 ==================== */
+    function selectPlayerAvatar(avatar) {
+      selectedPlayerAvatar = avatar;
+      SoundFX.select();
+      document.querySelectorAll('.avatar-opt').forEach(btn => {
+        if (btn.dataset.avatar === avatar) {
+          btn.className = 'avatar-opt w-8 h-8 rounded-xl bg-amber-400 text-stone-950 ring-2 ring-white text-base flex items-center justify-center shadow transition';
+        } else {
+          btn.className = 'avatar-opt w-8 h-8 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-base flex items-center justify-center border border-white/15 transition';
+        }
+      });
+      renderHomeMembersPreview();
+    }
+
+    function selectPlayerCount(cnt) {
+      selectedPlayerCount = cnt;
+      SoundFX.select();
+      renderHomeMembersPreview();
+    }
+
+    function selectPartyCount(cnt) {
+      selectedPartyCount = cnt;
+      SoundFX.select();
+      renderPartyPlayersEditor();
+      renderHomeMembersPreview();
+    }
+
+    function switchGameMode(mode) {
+      selectedGameMode = mode;
+      SoundFX.select();
+      const soloTab = document.getElementById('tab-mode-solo');
+      const partyTab = document.getElementById('tab-mode-party');
+      const onlineTab = document.getElementById('tab-mode-online');
+      const localSection = document.getElementById('local-setup-section');
+      const onlineSection = document.getElementById('online-setup-section');
+      const soloAvatarBox = document.getElementById('solo-avatar-box');
+      const partyBox = document.getElementById('party-players-box');
+      const soloCountWrap = document.getElementById('solo-player-count-wrap');
+      const roundWrap = document.getElementById('round-select-wrap');
+
+      const activeTabCls = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black bg-amber-400 text-stone-950 shadow transition';
+      const inactiveTabCls = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black text-amber-100 hover:bg-white/10 transition';
+
+      soloTab.className = mode === 'solo' ? activeTabCls : inactiveTabCls;
+      partyTab.className = mode === 'party' ? activeTabCls : inactiveTabCls;
+      onlineTab.className = mode === 'online' ? activeTabCls : inactiveTabCls;
+
+      if (mode === 'online') {
+        localSection.classList.add('hidden');
+        onlineSection.classList.remove('hidden');
+        return;
+      }
+
+      localSection.classList.remove('hidden');
+      onlineSection.classList.add('hidden');
+
+      if (mode === 'solo') {
+        soloAvatarBox.classList.remove('hidden');
+        partyBox.classList.add('hidden');
+        soloCountWrap.classList.remove('hidden');
+        roundWrap.classList.remove('sm:col-span-2');
+      } else {
+        soloAvatarBox.classList.add('hidden');
+        partyBox.classList.remove('hidden');
+        soloCountWrap.classList.add('hidden');
+        roundWrap.classList.add('sm:col-span-2');
+        renderPartyPlayersEditor();
+      }
+      renderHomeMembersPreview();
+    }
+
+    function cyclePartyAvatar(idx) {
+      const cur = partySetupProfiles[idx].icon;
+      const nextIdx = (AVATAR_CHOICES.indexOf(cur) + 1) % AVATAR_CHOICES.length;
+      partySetupProfiles[idx].icon = AVATAR_CHOICES[nextIdx];
+      SoundFX.select();
+      renderPartyPlayersEditor();
+      renderHomeMembersPreview();
+    }
+
+    function updatePartyName(idx, val) {
+      const trimmed = val.trim();
+      partySetupProfiles[idx].name = trimmed || `プレイヤー${idx + 1}`;
+      renderHomeMembersPreview();
+    }
+
+    function renderPartyPlayersEditor() {
+      const editor = document.getElementById('party-players-editor');
+      if (!editor) return;
+      const items = [];
+      for (let i = 0; i < selectedPartyCount; i++) {
+        const p = partySetupProfiles[i];
+        items.push(`
+          <div class="flex items-center gap-1.5 bg-stone-900/90 border border-white/15 rounded-xl px-2 py-1.5">
+            <button type="button" onclick="cyclePartyAvatar(${i})" title="タップでアイコン変更"
+              class="w-7 h-7 rounded-lg bg-amber-400/25 border border-amber-300/60 flex items-center justify-center text-sm shrink-0 hover:bg-amber-400/40">
+              ${p.icon}
+            </button>
+            <input type="text" maxlength="8" value="${p.name}" oninput="updatePartyName(${i}, this.value)"
+              placeholder="プレイヤー${i + 1}"
+              class="w-full bg-transparent text-xs font-extrabold text-amber-100 focus:outline-none" />
+          </div>
+        `);
+      }
+      editor.innerHTML = items.join('');
+    }
+
+    function selectMaxRounds(rounds) {
+      selectedMaxRounds = rounds;
+      SoundFX.select();
+    }
+
+    function renderHomeMembersPreview() {
+      const container = document.getElementById('home-members-preview');
+      if (!container) return;
+      const chips = [
+        `<div class="px-2.5 py-1 rounded-xl bg-stone-900/90 border border-white/20 text-[11px] font-extrabold text-amber-200 flex items-center gap-1">
+          <span>🤖</span><span>親（ディーラー）</span>
+        </div>`
+      ];
+
+      if (selectedGameMode === 'party') {
+        for (let i = 0; i < selectedPartyCount; i++) {
+          const p = partySetupProfiles[i];
+          chips.push(`
+            <div class="px-2.5 py-1 rounded-xl bg-amber-400/25 border border-amber-300/70 text-[11px] font-black text-amber-100 flex items-center gap-1">
+              <span>${p.icon}</span><span>${p.name}</span>
+            </div>
+          `);
+        }
+      } else {
+        const cpuCount = Math.max(0, selectedPlayerCount - 2);
+        const styleLabels = {
+          aggressive: '積極派',
+          tactical: '堅実派',
+          active: '挑戦派'
+        };
+        chips.push(`
+          <div class="px-2.5 py-1 rounded-xl bg-amber-400/25 border border-amber-300/70 text-[11px] font-black text-amber-100 flex items-center gap-1">
+            <span>${selectedPlayerAvatar}</span><span>あなた</span>
+          </div>
+        `);
+        for (let i = 0; i < cpuCount; i++) {
+          const cpu = CPU_PROFILES[i];
+          chips.push(`
+            <div class="px-2.5 py-1 rounded-xl bg-stone-900/80 border border-white/15 text-[11px] font-bold text-emerald-100 flex items-center gap-1">
+              <span>${cpu.icon}</span><span>${cpu.name}</span><span class="text-[9px] text-amber-300/85">(${styleLabels[cpu.style]})</span>
+            </div>
+          `);
+        }
+      }
+      container.innerHTML = chips.join('');
+    }
+
+    /* ==================== PeerJS + ローカルリレー通信対戦エンジン ==================== */
+    function generateShortRoomId() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return 'BJ-' + code;
+    }
+
+    function normalizeRoomIdInput(raw) {
+      if (!raw) return '';
+      let s = raw.trim().replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch =>
+        String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)
+      );
+      s = s.replace(/[ー－—‐]/g, '-').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (s && !s.startsWith('BJ-')) {
+        s = s.replace(/^BJ/, '');
+        s = 'BJ-' + s;
+      }
+      return s;
+    }
+
+    function cleanupNetworkConnections() {
+      if (net.heartbeatTimer) {
+        clearInterval(net.heartbeatTimer);
+        net.heartbeatTimer = null;
+      }
+      try {
+        if (net.hostConn) net.hostConn.close();
+      } catch (e) {}
+      net.hostConn = null;
+
+      net.guestConns.forEach(conn => {
+        try { conn.close(); } catch (e) {}
+      });
+      net.guestConns.clear();
+
+      try {
+        if (net.peer) net.peer.destroy();
+      } catch (e) {}
+      net.peer = null;
+
+      try {
+        if (net.bc) net.bc.close();
+      } catch (e) {}
+      net.bc = null;
+
+      net.active = false;
+      net.isHost = false;
+      net.inMatch = false;
+      net.members = [];
+    }
+
+    function setupLocalRelayChannel(roomId) {
+      try {
+        if (net.bc) net.bc.close();
+        if (typeof BroadcastChannel !== 'undefined') {
+          net.bc = new BroadcastChannel('bj_online_' + roomId);
+          net.bc.onmessage = (ev) => {
+            const msg = ev.data;
+            if (!msg || msg.senderClientId === net.myClientId) return;
+            if (msg.targetClientId && msg.targetClientId !== net.myClientId) return;
+            handleNetworkPacket(msg, null);
+          };
+        }
+      } catch (e) {
+        net.bc = null;
+      }
+    }
+
+    function sendToHost(payload) {
+      const packet = {
+        ...payload,
+        senderClientId: net.myClientId,
+        targetClientId: 'HOST'
+      };
+      if (net.hostConn && net.hostConn.open) {
+        try { net.hostConn.send(packet); } catch (e) {}
+      }
+      if (net.bc) {
+        try { net.bc.postMessage(packet); } catch (e) {}
+      }
+    }
+
+    function broadcastToGuests(payload, specificClientId = null) {
+      const packet = {
+        ...payload,
+        senderClientId: net.myClientId,
+        targetClientId: specificClientId || null
+      };
+      net.guestConns.forEach((conn, peerId) => {
+        if (conn && conn.open) {
+          if (!specificClientId || conn._clientId === specificClientId) {
+            try { conn.send(packet); } catch (e) {}
+          }
+        }
+      });
+      if (net.bc) {
+        try { net.bc.postMessage(packet); } catch (e) {}
+      }
+    }
+
+    function createResilientPeer(peerIdOrNull, onReady, onErrorFallback) {
+      if (typeof Peer === 'undefined') {
+        if (onErrorFallback) onErrorFallback('PeerJS unavailable');
+        return null;
+      }
+      let settled = false;
+      try {
+        const peer = peerIdOrNull
+          ? new Peer(peerIdOrNull, {
+              debug: 0,
+              config: {
+                iceServers: [
+                  { urls: 'stun:stun.l.google.com:19302' },
+                  { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+              }
+            })
+          : new Peer({
+              debug: 0,
+              config: {
+                iceServers: [
+                  { urls: 'stun:stun.l.google.com:19302' },
+                  { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+              }
+            });
+
+        peer.on('open', (id) => {
+          if (!settled) {
+            settled = true;
+            if (onReady) onReady(peer, id);
+          }
+        });
+
+        peer.on('error', (err) => {
+          if (!settled) {
+            settled = true;
+            if (onErrorFallback) onErrorFallback(err);
+          }
+        });
+
+        setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            if (onErrorFallback) onErrorFallback('timeout');
+          }
+        }, 4500);
+
+        return peer;
+      } catch (err) {
+        if (!settled) {
+          settled = true;
+          if (onErrorFallback) onErrorFallback(err);
+        }
+        return null;
+      }
+    }
+
+    /* ホスト：部屋を立てるフロー開始 */
+    function initiateHostOnlineRoom() {
+      SoundFX.select();
+      cleanupNetworkConnections();
+
+      const roomId = generateShortRoomId();
+      net.roomId = roomId;
+      net.isHost = true;
+      net.active = true;
+      net.pendingRole = 'host';
+      net.settings = { maxRounds: 5, fillCpu: 'none' };
+
+      showLoadingScreen('部屋を立てています...', `接続ID ${roomId} を発行中`, () => {
+        setupLocalRelayChannel(roomId);
+        const peer = createResilientPeer('bjonline-' + roomId, (p) => {
+          net.peer = p;
+          attachHostPeerListeners(p);
+        }, () => {
+          // サンドボックス等では BroadcastChannel で継続
+          net.peer = null;
+        });
+        if (peer) net.peer = peer;
+
+        openOnlineProfileOverlay('host', roomId);
+      });
+    }
+
+    function attachHostPeerListeners(peer) {
+      peer.on('connection', (conn) => {
+        conn.on('open', () => {
+          net.guestConns.set(conn.peer, conn);
+        });
+        conn.on('data', (data) => {
+          if (data && data.senderClientId) {
+            conn._clientId = data.senderClientId;
+          }
+          handleNetworkPacket(data, conn);
+        });
+        conn.on('close', () => {
+          net.guestConns.delete(conn.peer);
+          if (conn._clientId) {
+            handleHostClientDisconnected(conn._clientId);
+          }
+        });
+        conn.on('error', () => {
+          net.guestConns.delete(conn.peer);
+          if (conn._clientId) {
+            handleHostClientDisconnected(conn._clientId);
+          }
+        });
+      });
+    }
+
+    /* ゲスト：接続IDで入室フロー開始 */
+    function pasteGuestRoomId() {
+      const input = document.getElementById('guest-room-id-input');
+      if (!input) return;
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(txt => {
+          input.value = normalizeRoomIdInput(txt);
+          SoundFX.select();
+        }).catch(() => {});
+      }
+    }
+
+    function initiateGuestJoinRoom() {
+      const input = document.getElementById('guest-room-id-input');
+      const roomId = normalizeRoomIdInput(input ? input.value : '');
+      if (!roomId || roomId.length < 5) {
+        SoundFX.lose();
+        if (input) {
+          input.classList.add('ring-2', 'ring-rose-400');
+          setTimeout(() => input.classList.remove('ring-2', 'ring-rose-400'), 900);
+        }
+        return;
+      }
+
+      SoundFX.select();
+      cleanupNetworkConnections();
+
+      net.roomId = roomId;
+      net.isHost = false;
+      net.active = true;
+      net.pendingRole = 'guest';
+      net.pendingJoinRoomId = roomId;
+
+      showLoadingScreen('部屋に接続しています...', `接続ID：${roomId} を検索中`, () => {
+        setupLocalRelayChannel(roomId);
+        let connected = false;
+        let retryTimer = null;
+
+        const onRoomFound = (hostMembers, hostSettings, inMatch) => {
+          if (connected) return;
+          connected = true;
+          if (retryTimer) clearInterval(retryTimer);
+          net.members = hostMembers || [];
+          if (hostSettings) net.settings = hostSettings;
+          net.inMatch = !!inMatch;
+          openOnlineProfileOverlay('guest', roomId);
+        };
+
+        net._onProbeSuccess = onRoomFound;
+
+        // 同一ブラウザ別タブ用プローブ
+        const sendProbe = () => {
+          sendToHost({ type: 'probe_room', roomId });
+        };
+        sendProbe();
+        retryTimer = setInterval(sendProbe, 700);
+
+        // PeerJS 接続試行
+        createResilientPeer(null, (p) => {
+          net.peer = p;
+          const conn = p.connect('bjonline-' + roomId, { reliable: true });
+          net.hostConn = conn;
+
+          conn.on('open', () => {
+            sendProbe();
+          });
+          conn.on('data', (data) => {
+            handleNetworkPacket(data, conn);
+          });
+          conn.on('close', () => {
+            handleGuestDisconnectedFromHost();
+          });
+          conn.on('error', () => {});
+        }, () => {});
+
+        // 7秒以内に応答がなければタイムアウト通知
+        setTimeout(() => {
+          if (!connected) {
+            if (retryTimer) clearInterval(retryTimer);
+            net._onProbeSuccess = null;
+            cleanupNetworkConnections();
+            SoundFX.lose();
+            showBanner(`⚠️ 部屋（${roomId}）が見つかりませんでした。IDを確認してください`, 'bg-rose-700 text-white border-rose-300');
+          }
+        }, 7000);
+      });
+    }
+
+    /* プロフィール設定オーバーレイ */
+    function openOnlineProfileOverlay(role, roomId) {
+      const overlay = document.getElementById('online-profile-overlay');
+      const badge = document.getElementById('online-profile-badge');
+      const nickInput = document.getElementById('online-nickname-input');
+      if (!overlay) return;
+
+      if (badge) {
+        badge.textContent = role === 'host'
+          ? `✅ 部屋（${roomId}）を作成しました！`
+          : `✅ 部屋（${roomId}）に接続できました！`;
+      }
+      if (nickInput && !nickInput.value) {
+        nickInput.value = role === 'host' ? 'ホスト' : 'ゲスト';
+      }
+      selectOnlineAvatar(net.myIcon || '😊');
+      overlay.classList.remove('hidden');
+      SoundFX.win();
+    }
+
+    function selectOnlineAvatar(avatar) {
+      net.myIcon = avatar;
+      SoundFX.select();
+      document.querySelectorAll('.oavatar-opt').forEach(btn => {
+        if (btn.dataset.oavatar === avatar) {
+          btn.className = 'oavatar-opt w-10 h-10 rounded-xl bg-amber-400 text-stone-950 ring-2 ring-white text-xl flex items-center justify-center shadow';
+        } else {
+          btn.className = 'oavatar-opt w-10 h-10 rounded-xl bg-stone-800 hover:bg-stone-700 text-xl flex items-center justify-center border border-white/15';
+        }
+      });
+    }
+
+    function confirmOnlineProfileSetup() {
+      const nickInput = document.getElementById('online-nickname-input');
+      const rawName = nickInput ? nickInput.value.trim() : '';
+      net.myName = rawName || (net.isHost ? 'ホスト' : 'ゲスト');
+
+      document.getElementById('online-profile-overlay').classList.add('hidden');
+      SoundFX.select();
+
+      const loadMsg = net.isHost ? '待機ルームを準備しています...' : '部屋へ入室しています...';
+      showLoadingScreen(loadMsg, `${net.myIcon} ${net.myName}`, () => {
+        if (net.isHost) {
+          net.mySeat = 0;
+          net.members = [{
+            clientId: net.myClientId,
+            name: net.myName,
+            icon: net.myIcon,
+            isHost: true,
+            isCpu: false,
+            seat: 0
+          }];
+          startOnlineHeartbeat();
+          openOnlineLobbyOverlay();
+        } else {
+          sendToHost({
+            type: 'join_room',
+            clientId: net.myClientId,
+            name: net.myName,
+            icon: net.myIcon
+          });
+          startOnlineHeartbeat();
+          openOnlineLobbyOverlay();
+        }
+      });
+    }
+
+    function startOnlineHeartbeat() {
+      if (net.heartbeatTimer) clearInterval(net.heartbeatTimer);
+      net.heartbeatTimer = setInterval(() => {
+        if (!net.active) return;
+        if (net.isHost) {
+          if (!net.inMatch) {
+            broadcastLobbyState();
+          }
+        } else {
+          sendToHost({ type: 'ping', clientId: net.myClientId });
+        }
+      }, 2200);
+    }
+
+    /* 待機ルームオーバーレイ描画・操作 */
+    function openOnlineLobbyOverlay() {
+      const overlay = document.getElementById('online-lobby-overlay');
+      if (!overlay) return;
+      overlay.classList.remove('hidden');
+      renderOnlineLobbyUI();
+    }
+
+    function closeOnlineLobbyOverlay() {
+      const overlay = document.getElementById('online-lobby-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function copyOnlineRoomId() {
+      if (!net.roomId) return;
+      const btn = document.getElementById('lobby-copy-id-btn');
+      const tempInput = document.createElement('input');
+      tempInput.value = net.roomId;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      tempInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(tempInput);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(net.roomId).catch(() => {});
+      }
+      SoundFX.token();
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = '✅ コピー完了！';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      }
+    }
+
+    function onHostLobbySettingChange() {
+      if (!net.isHost) return;
+      const roundsSel = document.getElementById('lobby-max-rounds');
+      const fillSel = document.getElementById('lobby-fill-cpu');
+      net.settings.maxRounds = roundsSel ? Number(roundsSel.value) : 5;
+      net.settings.fillCpu = fillSel ? fillSel.value : 'none';
+      SoundFX.select();
+      renderOnlineLobbyUI();
+      broadcastLobbyState();
+    }
+
+    function broadcastLobbyState() {
+      if (!net.isHost) return;
+      broadcastToGuests({
+        type: 'lobby_state',
+        roomId: net.roomId,
+        members: net.members,
+        settings: net.settings,
+        inMatch: net.inMatch
+      });
+    }
+
+    function renderOnlineLobbyUI() {
+      const idEl = document.getElementById('lobby-room-id-text');
+      const roleSubEl = document.getElementById('lobby-role-subtitle');
+      const statusPill = document.getElementById('lobby-status-pill');
+      const countText = document.getElementById('lobby-member-count-text');
+      const listEl = document.getElementById('lobby-members-list');
+      const settingsBox = document.getElementById('lobby-settings-box');
+      const lockBadge = document.getElementById('lobby-settings-lock-badge');
+      const roundsSel = document.getElementById('lobby-max-rounds');
+      const fillSel = document.getElementById('lobby-fill-cpu');
+      const startBtn = document.getElementById('lobby-start-btn');
+
+      if (idEl) idEl.textContent = net.roomId;
+      if (roundsSel) roundsSel.value = String(net.settings.maxRounds);
+      if (fillSel) fillSel.value = net.settings.fillCpu;
+
+      const humanCount = net.members.filter(m => !m.isCpu).length;
+      if (countText) countText.textContent = `${humanCount} / 4 人`;
+
+      if (net.inMatch && !net.isHost) {
+        if (statusPill) {
+          statusPill.className = 'px-2.5 py-1 rounded-full bg-rose-600/85 border border-rose-300 text-white text-xs font-black animate-pulse';
+          statusPill.textContent = '🔴 対戦中（待機中）';
+        }
+        if (roleSubEl) roleSubEl.textContent = '現在対戦が行われています。終了までこのままお待ちください';
+      } else {
+        if (statusPill) {
+          statusPill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/60 text-emerald-200 text-xs font-black';
+          statusPill.textContent = '🟢 参加者募集中';
+        }
+        if (roleSubEl) {
+          roleSubEl.textContent = net.isHost
+            ? 'あなたはホストです。メンバーが揃ったらスタートを押してください'
+            : 'ホストが対戦を開始するのを待っています...';
+        }
+      }
+
+      if (listEl) {
+        const slots = [];
+        for (let i = 0; i < 4; i++) {
+          const m = net.members[i];
+          if (m) {
+            const isMe = m.clientId === net.myClientId;
+            slots.push(`
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${isMe ? 'bg-amber-400/25 border-2 border-amber-300' : 'bg-stone-900/90 border border-white/15'}">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">${m.icon}</span>
+                  <div>
+                    <div class="text-xs font-black text-white flex items-center gap-1">
+                      <span>${m.name}</span>
+                      ${isMe ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-400 text-stone-950 font-black">あなた</span>' : ''}
+                    </div>
+                    <div class="text-[10px] font-bold text-amber-200/80">${m.isHost ? '👑 ホスト' : '🎫 ゲスト'}</div>
+                  </div>
+                </div>
+                <span class="text-[10px] font-black text-emerald-300">準備OK</span>
+              </div>
+            `);
+          } else if (net.settings.fillCpu === 'fill4') {
+            const cpuIdx = i - humanCount;
+            const prof = CPU_PROFILES[Math.max(0, cpuIdx) % CPU_PROFILES.length];
+            slots.push(`
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-stone-900/55 border border-dashed border-amber-200/25">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg opacity-80">${prof.icon}</span>
+                  <div>
+                    <div class="text-xs font-extrabold text-amber-100/80">CPU ${i}</div>
+                    <div class="text-[10px] font-bold text-amber-200/60">自動補充枠</div>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold text-amber-200/60">🤖 CPU</span>
+              </div>
+            `);
+          } else {
+            slots.push(`
+              <div class="flex items-center justify-center px-3 py-2.5 rounded-xl bg-black/25 border border-dashed border-white/15 text-[11px] font-bold text-emerald-100/45">
+                空席（参加待ち）
+              </div>
+            `);
+          }
+        }
+        listEl.innerHTML = slots.join('');
+      }
+
+      if (net.isHost) {
+        if (settingsBox) settingsBox.classList.remove('opacity-65');
+        if (lockBadge) lockBadge.classList.add('hidden');
+        if (roundsSel) roundsSel.disabled = false;
+        if (fillSel) fillSel.disabled = false;
+        if (startBtn) {
+          startBtn.classList.remove('hidden');
+          const totalSeats = net.settings.fillCpu === 'fill4' ? 4 : humanCount;
+          startBtn.disabled = totalSeats < 2;
+          startBtn.textContent = totalSeats < 2
+            ? '👥 2人以上揃うと開始できます'
+            : `▶ 通信対戦スタート！（${totalSeats}人＋親）`;
+        }
+      } else {
+        if (settingsBox) settingsBox.classList.add('opacity-65');
+        if (lockBadge) lockBadge.classList.remove('hidden');
+        if (roundsSel) roundsSel.disabled = true;
+        if (fillSel) fillSel.disabled = true;
+        if (startBtn) {
+          startBtn.classList.remove('hidden');
+          startBtn.disabled = true;
+          startBtn.textContent = net.inMatch
+            ? '🔴 ただいま対戦中です（終了まで待機）'
+            : '⏳ ホストの開始を待っています...';
+        }
+      }
+    }
+
+    function leaveOnlineRoom() {
+      SoundFX.select();
+      if (!net.isHost && net.active) {
+        sendToHost({ type: 'leave_room', clientId: net.myClientId });
+      }
+      cleanupNetworkConnections();
+      closeOnlineLobbyOverlay();
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('home-screen').classList.remove('hidden');
+    }
+
+    function handleHostClientDisconnected(clientId) {
+      if (!net.isHost) return;
+      const idx = net.members.findIndex(m => m.clientId === clientId);
+      if (idx === -1) return;
+      const leftMember = net.members[idx];
+
+      if (!net.inMatch) {
+        net.members.splice(idx, 1);
+        net.members.forEach((m, i) => { m.seat = i; });
+        renderOnlineLobbyUI();
+        broadcastLobbyState();
+        return;
+      }
+
+      // 対局中の切断：CPU枠へ引き継ぎ＋全員通知
+      leftMember.isCpu = true;
+      const seatPlayer = state.humanPlayers[idx];
+      if (seatPlayer) {
+        seatPlayer.isCpu = true;
+        seatPlayer.name = `${leftMember.name}(🤖CPU)`;
+      }
+      const noticeText = `⚠️ ${leftMember.name} が切断しました！代わりにCPUが操作します`;
+      showBanner(noticeText, 'bg-rose-700 text-white border-rose-200');
+      broadcastToGuests({ type: 'banner_notice', text: noticeText });
+
+      // もし切断した人が現在入力待ち・手番中なら自動進行
+      if (state.mode === 'online') {
+        if (state.phase === 'select' && seatPlayer && !seatPlayer.wagerReady) {
+          seatPlayer.wager = decideOnlineCpuWager(seatPlayer);
+          seatPlayer.wagerReady = true;
+          checkAllOnlineWagersReady();
+        } else if (state.phase === 'playing' && state.playingHumanIndex === idx) {
+          runOnlineCpuTurn(idx);
+        }
+        broadcastOnlineGameState();
+        renderBoard();
+      }
+    }
+
+    function handleGuestDisconnectedFromHost() {
+      if (!net.active || net.isHost) return;
+      cleanupNetworkConnections();
+      closeOnlineLobbyOverlay();
+      const wagerOverlay = document.getElementById('wager-overlay');
+      if (wagerOverlay) wagerOverlay.classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('home-screen').classList.remove('hidden');
+      SoundFX.lose();
+      showBanner('⚠️ ホストとの接続が切れました', 'bg-rose-700 text-white border-rose-300');
+    }
+
+    /* ホスト：通信対戦スタート */
+    function startOnlineGameAsHost() {
+      if (!net.isHost) return;
+      const humanCount = net.members.filter(m => !m.isCpu).length;
+      const totalSeats = net.settings.fillCpu === 'fill4' ? 4 : humanCount;
+      if (totalSeats < 2) return;
+
+      SoundFX.select();
+      net.inMatch = true;
+
+      // 席リスト構築（人間＋必要ならCPU補充）
+      const fullSeats = [];
+      net.members.forEach((m, i) => {
+        fullSeats.push({
+          clientId: m.clientId,
+          name: m.name,
+          icon: m.icon,
+          isHost: m.isHost,
+          isCpu: false,
+          seat: i
+        });
+      });
+      while (fullSeats.length < totalSeats) {
+        const idx = fullSeats.length;
+        const prof = CPU_PROFILES[(idx - 1) % CPU_PROFILES.length];
+        fullSeats.push({
+          clientId: 'cpu_' + idx,
+          name: `${prof.name}`,
+          icon: prof.icon,
+          isHost: false,
+          isCpu: true,
+          seat: idx
+        });
+      }
+
+      const humanPlayers = fullSeats.map(s => ({
+        clientId: s.clientId,
+        name: s.name,
+        icon: s.icon,
+        isCpu: s.isCpu,
+        points: INITIAL_POINTS,
+        wager: 0,
+        wagerReady: false,
+        hands: []
+      }));
+
+      state = {
+        mode: 'online',
+        round: 1,
+        maxRounds: net.settings.maxRounds,
+        playerCount: humanPlayers.length + 1,
+        playerAvatar: net.myIcon,
+        points: INITIAL_POINTS,
+        selectedWager: 100,
+        deck: buildDeck(),
+        dealerHand: [],
+        dealerHidden: true,
+        playerHands: [],
+        activeHandIndex: 0,
+        cpuPlayers: [],
+        humanPlayers,
+        wagerTurnIndex: 0,
+        playingHumanIndex: 0,
+        lastDealtTarget: null,
+        phase: 'select'
+      };
+
+      // CPUの初回チャレンジptを自動決定
+      state.humanPlayers.forEach(hp => {
+        if (hp.isCpu) {
+          hp.wager = decideOnlineCpuWager(hp);
+          hp.wagerReady = true;
+        }
+      });
+
+      broadcastToGuests({
+        type: 'match_intro',
+        roomId: net.roomId,
+        maxRounds: state.maxRounds,
+        humanPlayers: state.humanPlayers
+      });
+
+      closeOnlineLobbyOverlay();
+      showLoadingScreen('通信対戦テーブルを準備しています...', `${state.humanPlayers.length}人対戦 ／ 全${state.maxRounds}ラウンド`, () => {
+        SoundFX.win();
+        document.getElementById('home-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        hideBanner();
+        renderBoard();
+        broadcastOnlineGameState();
+      });
+    }
+
+    function decideOnlineCpuWager(hp) {
+      if (hp.points <= 0) return 0;
+      const maxUnit = Math.floor(hp.points / 50) * 50 || hp.points;
+      if (maxUnit <= 100) return maxUnit;
+      const ratio = 0.3 + Math.random() * 0.4;
+      const raw = Math.round((hp.points * ratio) / 50) * 50;
+      return Math.max(100, Math.min(maxUnit, raw));
+    }
+
+    function checkAllOnlineWagersReady() {
+      if (!net.isHost || state.mode !== 'online' || state.phase !== 'select') return;
+      const allReady = state.humanPlayers.every(hp => hp.points <= 0 || hp.wagerReady);
+      if (!allReady) {
+        broadcastOnlineGameState();
+        renderBoard();
+        return;
+      }
+
+      const wagerOverlayEl = document.getElementById('wager-overlay');
+      if (wagerOverlayEl) wagerOverlayEl.classList.add('hidden');
+
+      hideBanner();
+      state.phase = 'dealing';
+      renderBoard();
+      broadcastToGuests({
+        type: 'shuffle_loading',
+        round: state.round
+      });
+
+      showLoadingScreen(`ラウンド ${state.round} 全員の決定完了！`, 'デッキをシャッフルして配っています', () => {
+        beginDealingPartyCards();
+      });
+    }
+
+    function runOnlineCpuTurn(seatIdx) {
+      const hp = state.humanPlayers[seatIdx];
+      if (!hp || !hp.isCpu) return;
+      const dealerUpVal = getCardRankValue(state.dealerHand[0]);
+      const stopVal = dealerUpVal >= 7 ? 18 : 16;
+
+      hp.hands.forEach(hand => {
+        while (calcHandValue(hand.cards) < stopVal) {
+          hand.cards.push(drawCard());
+        }
+        hand.done = true;
+      });
+      advanceHandOrDealer();
+    }
+
+    function broadcastOnlineGameState(animateNew = false, bannerInfo = null) {
+      if (!net.isHost || state.mode !== 'online') return;
+      broadcastToGuests({
+        type: 'game_sync',
+        animateNew,
+        bannerInfo,
+        state: {
+          round: state.round,
+          maxRounds: state.maxRounds,
+          dealerHand: state.dealerHand,
+          dealerHidden: state.dealerHidden,
+          activeHandIndex: state.activeHandIndex,
+          humanPlayers: state.humanPlayers,
+          playingHumanIndex: state.playingHumanIndex,
+          lastDealtTarget: state.lastDealtTarget,
+          phase: state.phase
+        }
+      });
+    }
+
+    function handleNetworkPacket(msg, conn) {
+      if (!msg || !msg.type) return;
+
+      /* ----- ホスト側受信処理 ----- */
+      if (net.isHost) {
+        if (msg.type === 'probe_room') {
+          const payload = {
+            type: 'probe_reply',
+            roomId: net.roomId,
+            members: net.members,
+            settings: net.settings,
+            inMatch: net.inMatch
+          };
+          if (conn && conn.open) {
+            try { conn.send(payload); } catch (e) {}
+          }
+          broadcastToGuests(payload, msg.senderClientId);
+          return;
+        }
+
+        if (msg.type === 'join_room') {
+          let existing = net.members.find(m => m.clientId === msg.clientId);
+          if (!existing) {
+            if (net.members.filter(m => !m.isCpu).length >= 4) return;
+            existing = {
+              clientId: msg.clientId,
+              name: msg.name || 'ゲスト',
+              icon: msg.icon || '😎',
+              isHost: false,
+              isCpu: false,
+              seat: net.members.length
+            };
+            net.members.push(existing);
+            SoundFX.token();
+            if (net.inMatch) {
+              const notice = `🔔「${existing.name}」が待機ルームに入室しました`;
+              showBanner(notice, 'bg-sky-700 text-white border-sky-300');
+              broadcastToGuests({ type: 'banner_notice', text: notice });
+            }
+          } else {
+            existing.name = msg.name || existing.name;
+            existing.icon = msg.icon || existing.icon;
+          }
+          renderOnlineLobbyUI();
+          broadcastLobbyState();
+          return;
+        }
+
+        if (msg.type === 'leave_room') {
+          handleHostClientDisconnected(msg.clientId);
+          return;
+        }
+
+        if (msg.type === 'online_wager_submit' && state.mode === 'online' && state.phase === 'select') {
+          const hp = state.humanPlayers.find(p => p.clientId === msg.clientId);
+          if (hp && !hp.wagerReady) {
+            const validWager = hp.points <= 0 ? 0 : Math.max(50, Math.min(hp.points, Number(msg.wager) || 50));
+            hp.wager = validWager;
+            hp.wagerReady = true;
+            SoundFX.token();
+            checkAllOnlineWagersReady();
+          }
+          return;
+        }
+
+        if (msg.type === 'online_action' && state.mode === 'online' && state.phase === 'playing') {
+          const activeHp = state.humanPlayers[state.playingHumanIndex];
+          if (!activeHp || activeHp.clientId !== msg.clientId) return;
+          if (msg.action === 'hit') playerHit();
+          else if (msg.action === 'stand') playerStand();
+          else if (msg.action === 'double') playerDouble();
+          else if (msg.action === 'split') playerSplit();
+          return;
+        }
+
+        return;
+      }
+
+      /* ----- ゲスト側受信処理 ----- */
+      if (msg.type === 'probe_reply' && msg.roomId === net.roomId) {
+        if (net._onProbeSuccess) {
+          const cb = net._onProbeSuccess;
+          net._onProbeSuccess = null;
+          cb(msg.members, msg.settings, msg.inMatch);
+        }
+        return;
+      }
+
+      if (msg.type === 'lobby_state' && msg.roomId === net.roomId) {
+        net.members = msg.members || [];
+        if (msg.settings) net.settings = msg.settings;
+        net.inMatch = !!msg.inMatch;
+        const myIdx = net.members.findIndex(m => m.clientId === net.myClientId);
+        if (myIdx !== -1) net.mySeat = myIdx;
+        if (!document.getElementById('online-lobby-overlay').classList.contains('hidden')) {
+          renderOnlineLobbyUI();
+        }
+        return;
+      }
+
+      if (msg.type === 'match_intro') {
+        const myIdx = (msg.humanPlayers || []).findIndex(p => p.clientId === net.myClientId);
+        if (myIdx === -1) {
+          // 途中入室で待機中のゲストはロビーで赤く待機表示
+          net.inMatch = true;
+          renderOnlineLobbyUI();
+          return;
+        }
+        net.mySeat = myIdx;
+        net.inMatch = true;
+        state = {
+          mode: 'online',
+          round: 1,
+          maxRounds: msg.maxRounds || 5,
+          playerCount: msg.humanPlayers.length + 1,
+          playerAvatar: net.myIcon,
+          points: INITIAL_POINTS,
+          selectedWager: 100,
+          deck: [],
+          dealerHand: [],
+          dealerHidden: true,
+          playerHands: [],
+          activeHandIndex: 0,
+          cpuPlayers: [],
+          humanPlayers: msg.humanPlayers,
+          wagerTurnIndex: myIdx,
+          playingHumanIndex: 0,
+          lastDealtTarget: null,
+          phase: 'select'
+        };
+
+        closeOnlineLobbyOverlay();
+        closeModal('final-modal');
+        showLoadingScreen('通信対戦テーブルを準備しています...', `${state.humanPlayers.length}人対戦 ／ 全${state.maxRounds}ラウンド`, () => {
+          SoundFX.win();
+          document.getElementById('home-screen').classList.add('hidden');
+          document.getElementById('game-screen').classList.remove('hidden');
+          hideBanner();
+          renderBoard();
+        });
+        return;
+      }
+
+      if (msg.type === 'shuffle_loading' && state.mode === 'online') {
+        const wagerOverlayEl = document.getElementById('wager-overlay');
+        if (wagerOverlayEl) wagerOverlayEl.classList.add('hidden');
+        state.phase = 'dealing';
+        renderBoard();
+        showLoadingScreen(`ラウンド ${msg.round} 全員の決定完了！`, 'デッキをシャッフルして配っています', () => {});
+        return;
+      }
+
+      if (msg.type === 'game_sync' && state.mode === 'online') {
+        const s = msg.state;
+        const prevPhase = state.phase;
+        state.round = s.round;
+        state.maxRounds = s.maxRounds;
+        state.dealerHand = s.dealerHand || [];
+        state.dealerHidden = s.dealerHidden;
+        state.activeHandIndex = s.activeHandIndex;
+        state.humanPlayers = s.humanPlayers || [];
+        state.playingHumanIndex = s.playingHumanIndex;
+        state.lastDealtTarget = s.lastDealtTarget;
+        state.phase = s.phase;
+
+        const myIdx = state.humanPlayers.findIndex(p => p.clientId === net.myClientId);
+        if (myIdx !== -1) net.mySeat = myIdx;
+
+        if (prevPhase === 'end' && state.phase === 'select') {
+          hideBanner();
+          const me = state.humanPlayers[net.mySeat];
+          if (me && me.points > 0) {
+            const minW = Math.min(50, me.points);
+            state.selectedWager = Math.max(minW, Math.min(100, me.points));
+          } else {
+            state.selectedWager = 0;
+          }
+        }
+
+        if (msg.animateNew) SoundFX.card();
+        if (msg.bannerInfo) {
+          showBanner(msg.bannerInfo.text, msg.bannerInfo.colorClasses);
+          if (msg.bannerInfo.sound === 'win') SoundFX.win();
+          else if (msg.bannerInfo.sound === 'lose') SoundFX.lose();
+          else if (msg.bannerInfo.sound === 'token') SoundFX.token();
+        }
+        renderBoard(!!msg.animateNew);
+        return;
+      }
+
+      if (msg.type === 'banner_notice') {
+        showBanner(msg.text, 'bg-rose-700 text-white border-rose-200');
+        return;
+      }
+
+      if (msg.type === 'final_result' && state.mode === 'online') {
+        if (msg.humanPlayers) state.humanPlayers = msg.humanPlayers;
+        showFinalResult();
+        return;
+      }
+
+      if (msg.type === 'return_to_lobby') {
+        net.inMatch = false;
+        closeModal('final-modal');
+        document.getElementById('game-screen').classList.add('hidden');
+        openOnlineLobbyOverlay();
+        return;
+      }
+    }
+
+    /* ==================== ロード画面オーバーレイ ==================== */
+    function showLoadingScreen(title, subtitle, onDone) {
+      const overlay = document.getElementById('loading-overlay');
+      const titleEl = document.getElementById('loading-title');
+      const subEl = document.getElementById('loading-subtitle');
+      const barEl = document.getElementById('loading-bar');
+      if (!overlay) {
+        if (onDone) onDone();
+        return;
+      }
+      if (titleEl) titleEl.textContent = title;
+      if (subEl) subEl.textContent = subtitle;
+      overlay.classList.remove('hidden');
+
+      if (barEl) {
+        barEl.classList.remove('load-bar-anim');
+        void barEl.offsetWidth;
+        barEl.classList.add('load-bar-anim');
+      }
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        if (onDone) onDone();
+      }, 880);
+    }
+
+    function startGameFromHome() {
+      SoundFX.select();
+      const subtitle = selectedGameMode === 'party'
+        ? `1台で友だち${selectedPartyCount}人対戦 ／ 全${selectedMaxRounds}ラウンド`
+        : `${selectedPlayerCount}人対戦 ／ 全${selectedMaxRounds}ラウンド`;
+      showLoadingScreen('テーブルを準備しています...', subtitle, () => {
+        SoundFX.win();
+        document.getElementById('home-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        resetFullGame(false);
+      });
+    }
+
+    function backToHomeFromGame() {
+      closeModal('final-modal');
+      closeModal('quit-modal');
+      const wagerOverlay = document.getElementById('wager-overlay');
+      if (wagerOverlay) wagerOverlay.classList.add('hidden');
+      if (state.mode === 'online' || net.active) {
+        leaveOnlineRoom();
+        return;
+      }
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('home-screen').classList.remove('hidden');
+      renderHomeMembersPreview();
+    }
+
+    function confirmQuitGame() {
+      closeModal('quit-modal');
+      if (state.mode === 'online' && !net.isHost) return;
+      showFinalResult();
+      if (state.mode === 'online' && net.isHost) {
+        broadcastToGuests({ type: 'final_result', humanPlayers: state.humanPlayers });
+      }
+    }
+
+    /* ==================== モーダル＆バナー制御 ==================== */
+    function openModal(id) {
+      if (id === 'quit-modal' && state.mode === 'online' && !net.isHost) return;
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function showBanner(text, colorClasses) {
+      const banner = document.getElementById('status-banner');
+      if (!banner) return;
+      banner.textContent = text;
+      banner.className = `px-4 py-1.5 rounded-full border text-xs sm:text-sm font-black shadow-lg banner-anim text-center ${colorClasses}`;
+      banner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById('status-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    /* ==================== デッキ＆ハンド計算 ==================== */
+    function buildDeck() {
+      const deck = [];
+      for (let d = 0; d < 2; d++) {
+        for (const s of SUITS) {
+          for (const r of RANKS) {
+            deck.push({ suit: s, rank: r });
+          }
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function drawCard() {
+      if (state.deck.length < 12) {
+        state.deck = buildDeck();
+      }
+      return state.deck.pop();
+    }
+
+    function getCardRankValue(card) {
+      if (card.rank === 'A') return 11;
+      if (['K', 'Q', 'J', '10'].includes(card.rank)) return 10;
+      return Number(card.rank);
+    }
+
+    function calcHandValue(cards) {
+      let total = 0;
+      let aces = 0;
+      for (const c of cards) {
+        if (c.rank === 'A') {
+          total += 11;
+          aces++;
+        } else if (['K', 'Q', 'J', '10'].includes(c.rank)) {
+          total += 10;
+        } else {
+          total += Number(c.rank);
+        }
+      }
+      while (total > 21 && aces > 0) {
+        total -= 10;
+        aces--;
+      }
+      return total;
+    }
+
+    function isNaturalBlackjack(cards) {
+      return cards.length === 2 && calcHandValue(cards) === 21;
+    }
+
+    /* ==================== カードHTML生成 ==================== */
+    function createCardHTML(card, hidden = false, animate = false, mini = false) {
+      const animClass = animate ? 'card-receive-anim' : '';
+      const miniClass = mini ? 'mini-card' : '';
+      if (hidden) {
+        return `<div class="playing-card card-back ${miniClass} ${animClass}"></div>`;
+      }
+      const rankSize = mini ? 'text-[10px]' : 'text-xs sm:text-sm';
+      const cornerSuitSize = mini ? 'text-[9px]' : 'text-[11px] sm:text-xs';
+      const centerSuitSize = mini ? 'text-base' : 'text-2xl sm:text-3xl';
+
+      return `
+        <div class="playing-card ${miniClass} ${animClass} ${card.suit.color}">
+          <div class="card-corner-tl">
+            <span class="${rankSize} font-black">${card.rank}</span>
+            <span class="${cornerSuitSize}">${card.suit.symbol}</span>
+          </div>
+          <div class="card-center-suit ${centerSuitSize}">${card.suit.symbol}</div>
+          <div class="card-corner-br">
+            <span class="${rankSize} font-black">${card.rank}</span>
+            <span class="${cornerSuitSize}">${card.suit.symbol}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==================== 順位・状態ヘルパー ==================== */
+    function hasActiveCpuRemaining() {
+      if (state.mode === 'party' || state.mode === 'online') {
+        return state.humanPlayers.some(p => p.points > 0);
+      }
+      return state.cpuPlayers.some(c => c.points > 0);
+    }
+
+    function getActiveFocusHuman() {
+      if (state.mode === 'online') {
+        return state.humanPlayers[net.mySeat] || state.humanPlayers[0];
+      }
+      if (state.mode !== 'party') return null;
+      if (state.phase === 'select') return state.humanPlayers[state.wagerTurnIndex] || state.humanPlayers[0];
+      return state.humanPlayers[state.playingHumanIndex] || state.humanPlayers[0];
+    }
+
+    function updateHeader() {
+      const el = document.getElementById('round-indicator');
+      if (el) el.textContent = `ラウンド ${state.round} / ${state.maxRounds}`;
+
+      const onlineBadge = document.getElementById('online-header-badge');
+      const quitBtn = document.getElementById('header-quit-btn');
+      if (onlineBadge) {
+        if (state.mode === 'online') onlineBadge.classList.remove('hidden');
+        else onlineBadge.classList.add('hidden');
+      }
+      if (quitBtn) {
+        if (state.mode === 'online' && !net.isHost) {
+          quitBtn.classList.add('hidden');
+        } else {
+          quitBtn.classList.remove('hidden');
+        }
+      }
+    }
+
+    function getCurrentRankMap() {
+      if (state.mode === 'party' || state.mode === 'online') {
+        const list = state.humanPlayers
+          .map((p, idx) => ({ id: `human_${idx}`, points: p.points }))
+          .sort((a, b) => b.points - a.points);
+        const rankMap = {};
+        let currentRank = 1;
+        list.forEach((item, idx) => {
+          if (idx > 0 && item.points < list[idx - 1].points) {
+            currentRank = idx + 1;
+          }
+          rankMap[item.id] = currentRank;
+        });
+        return rankMap;
+      }
+
+      const list = [
+        { id: 'me', points: state.points },
+        ...state.cpuPlayers.map((c, idx) => ({ id: `cpu_${idx}`, points: c.points }))
+      ].sort((a, b) => b.points - a.points);
+
+      const rankMap = {};
+      let currentRank = 1;
+      list.forEach((item, idx) => {
+        if (idx > 0 && item.points < list[idx - 1].points) {
+          currentRank = idx + 1;
+        }
+        rankMap[item.id] = currentRank;
+      });
+      return rankMap;
+    }
+
+    function createRankBadgeHTML(rank) {
+      const totalParticipants = (state.mode === 'party' || state.mode === 'online')
+        ? state.humanPlayers.length
+        : (1 + state.cpuPlayers.length);
+      if (totalParticipants <= 1 || !rank) return '';
+      if (rank === 1) {
+        return `<span class="px-1.5 py-0.5 rounded-md bg-amber-400 text-stone-950 text-[10px] font-black shadow">👑 1位</span>`;
+      }
+      if (rank === 2) {
+        return `<span class="px-1.5 py-0.5 rounded-md bg-slate-200 text-stone-900 text-[10px] font-black shadow">🥈 2位</span>`;
+      }
+      if (rank === 3) {
+        return `<span class="px-1.5 py-0.5 rounded-md bg-amber-700 text-amber-100 text-[10px] font-black shadow">🥉 3位</span>`;
+      }
+      return `<span class="px-1.5 py-0.5 rounded-md bg-stone-700 text-stone-200 text-[10px] font-extrabold">${rank}位</span>`;
+    }
+
+    /* ==================== 左右座席（CPU / 他の友だち・通信相手）描画 ==================== */
+    function renderCpuPlayers() {
+      const leftContainer = document.getElementById('cpu-seats-left');
+      const rightContainer = document.getElementById('cpu-seats-right');
+      if (!leftContainer || !rightContainer) return;
+
+      const rankMap = getCurrentRankMap();
+
+      if (state.mode === 'party' || state.mode === 'online') {
+        const focusIdx = state.mode === 'online'
+          ? net.mySeat
+          : (state.phase === 'select' ? state.wagerTurnIndex : state.playingHumanIndex);
+        const otherHumans = state.humanPlayers
+          .map((hp, idx) => ({ hp, idx }))
+          .filter(item => item.idx !== focusIdx);
+
+        if (otherHumans.length === 0) {
+          leftContainer.innerHTML = '';
+          rightContainer.innerHTML = '';
+          return;
+        }
+
+        const renderOtherHuman = ({ hp, idx }) => {
+          const rankBadge = createRankBadgeHTML(rankMap[`human_${idx}`]);
+          const primaryCards = hp.hands.length > 0 ? hp.hands[0].cards : [];
+          const val = primaryCards.length > 0 ? calcHandValue(primaryCards) : 0;
+          let scoreBadge = '-';
+          if (primaryCards.length > 0) {
+            if (isNaturalBlackjack(primaryCards) && hp.hands.length === 1) scoreBadge = '21 ★BJ';
+            else if (val > 21) scoreBadge = `${val} オーバー`;
+            else scoreBadge = `${val}`;
+          }
+
+          let resBadge = '';
+          if (hp.hands.length > 0 && hp.hands[0].result) {
+            const r = hp.hands[0].result;
+            const rColor = r.type === 'win' || r.type === 'blackjack'
+              ? 'bg-amber-400 text-stone-950'
+              : r.type === 'draw'
+                ? 'bg-sky-500 text-white'
+                : 'bg-rose-600 text-white';
+            resBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${rColor}">${r.label}</span>`;
+          }
+
+          const isTheirTurn = state.mode === 'online' && state.phase === 'playing' && state.playingHumanIndex === idx;
+          const waitText = hp.points <= 0
+            ? '💸 0pt'
+            : (state.mode === 'online' && state.phase === 'select'
+                ? (hp.wagerReady ? `✅ 決定済 ${hp.wager}pt` : '⏳ 選択中...')
+                : (hp.wager > 0 ? `選択済 ${hp.wager}pt` : '待機中'));
+
+          const cardsHtml = primaryCards.length > 0
+            ? primaryCards.map((c, cIdx) => {
+              const shouldAnim = state.phase === 'dealing' && state.lastDealtTarget &&
+                state.lastDealtTarget.type === 'partyHuman' && state.lastDealtTarget.index === idx &&
+                cIdx === primaryCards.length - 1;
+              return createCardHTML(c, false, shouldAnim, true);
+            }).join('')
+            : `<span class="text-[11px] font-bold text-emerald-100/60 py-3">${waitText}</span>`;
+
+          const totalWager = hp.hands.length > 0 ? hp.hands.reduce((s, h) => s + h.wager, 0) : hp.wager;
+          const seatBorder = isTheirTurn
+            ? 'border-amber-300 ring-2 ring-amber-300/80 bg-black/50'
+            : 'border-white/20 bg-black/35';
+
+          return `
+            <div class="${seatBorder} border rounded-2xl p-2 sm:p-2.5 flex flex-col items-center min-w-[148px] sm:min-w-[168px] shadow transition">
+              <div class="w-full flex items-center justify-between gap-1.5 mb-1.5 border-b border-white/10 pb-1">
+                <div class="flex items-center gap-1">
+                  ${rankBadge}
+                  <span class="text-xs">${hp.icon}</span>
+                  <span class="text-[11px] font-extrabold text-amber-100">${hp.name}</span>
+                </div>
+                <span class="text-[11px] font-black text-amber-300">${hp.points}pt</span>
+              </div>
+              <div class="flex items-center justify-center gap-1 min-h-[58px] flex-wrap">
+                ${cardsHtml}
+              </div>
+              <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
+                <span class="bg-stone-900/90 text-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                  計: ${scoreBadge}
+                </span>
+                ${totalWager > 0 ? `<span class="text-[10px] font-bold text-amber-300">pt:${totalWager}</span>` : ''}
+                ${isTheirTurn ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black animate-pulse">手番中</span>` : ''}
+                ${resBadge}
+              </div>
+            </div>
+          `;
+        };
+
+        const leftList = [];
+        const rightList = [];
+        otherHumans.forEach((item, i) => {
+          if (i % 2 === 0) leftList.push(renderOtherHuman(item));
+          else rightList.push(renderOtherHuman(item));
+        });
+
+        leftContainer.innerHTML = leftList.join('');
+        rightContainer.innerHTML = rightList.join('');
+        return;
+      }
+
+      if (state.cpuPlayers.length === 0) {
+        leftContainer.innerHTML = '';
+        rightContainer.innerHTML = '';
+        return;
+      }
+
+      const renderSingleCpu = (cpu, idx) => {
+        const rankBadge = createRankBadgeHTML(rankMap[`cpu_${idx}`]);
+        const val = cpu.cards.length > 0 ? calcHandValue(cpu.cards) : 0;
+        let scoreBadge = '-';
+        if (cpu.cards.length > 0) {
+          if (isNaturalBlackjack(cpu.cards)) scoreBadge = '21 ★BJ';
+          else if (val > 21) scoreBadge = `${val} オーバー`;
+          else scoreBadge = `${val}`;
+        }
+
+        let resBadge = '';
+        if (cpu.result) {
+          const rColor = cpu.result.type === 'win' || cpu.result.type === 'blackjack'
+            ? 'bg-amber-400 text-stone-950'
+            : cpu.result.type === 'draw'
+              ? 'bg-sky-500 text-white'
+              : 'bg-rose-600 text-white';
+          resBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${rColor}">${cpu.result.label}</span>`;
+        }
+
+        const cardsHtml = cpu.cards.length > 0
+          ? cpu.cards.map((c, cIdx) => {
+            const shouldAnim = state.phase === 'dealing' && state.lastDealtTarget &&
+              state.lastDealtTarget.type === 'cpu' && state.lastDealtTarget.index === idx &&
+              cIdx === cpu.cards.length - 1;
+            return createCardHTML(c, false, shouldAnim, true);
+          }).join('')
+          : `<span class="text-[11px] font-bold text-emerald-100/60 py-3">${cpu.points <= 0 ? '💸 0pt' : '待機中'}</span>`;
+
+        return `
+          <div class="bg-black/35 border border-white/20 rounded-2xl p-2 sm:p-2.5 flex flex-col items-center min-w-[148px] sm:min-w-[168px] shadow">
+            <div class="w-full flex items-center justify-between gap-1.5 mb-1.5 border-b border-white/10 pb-1">
+              <div class="flex items-center gap-1">
+                ${rankBadge}
+                <span class="text-xs">${cpu.icon}</span>
+                <span class="text-[11px] font-extrabold text-amber-100">${cpu.name}</span>
+              </div>
+              <span class="text-[11px] font-black text-amber-300">${cpu.points}pt</span>
+            </div>
+            <div class="flex items-center justify-center gap-1 min-h-[58px] flex-wrap">
+              ${cardsHtml}
+            </div>
+            <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
+              <span class="bg-stone-900/90 text-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                計: ${scoreBadge}
+              </span>
+              ${cpu.wager > 0 ? `<span class="text-[10px] font-bold text-amber-300">pt:${cpu.wager}</span>` : ''}
+              ${resBadge}
+            </div>
+          </div>
+        `;
+      };
+
+      const leftList = [];
+      const rightList = [];
+      state.cpuPlayers.forEach((cpu, idx) => {
+        if (idx % 2 === 0) leftList.push(renderSingleCpu(cpu, idx));
+        else rightList.push(renderSingleCpu(cpu, idx));
+      });
+
+      leftContainer.innerHTML = leftList.join('');
+      rightContainer.innerHTML = rightList.join('');
+    }
+
+    /* ==================== メイン盤面描画 ==================== */
+    function renderBoard(animateNew = false) {
+      updateHeader();
+
+      // 1. 親（ディーラー）エリア描画
+      const dealerCardsEl = document.getElementById('dealer-cards');
+      const dealerScoreEl = document.getElementById('dealer-score');
+      if (dealerCardsEl && dealerScoreEl) {
+        if (state.dealerHand.length === 0) {
+          dealerCardsEl.innerHTML = `<span class="text-xs font-bold text-emerald-100/60">カード配布待機中</span>`;
+          dealerScoreEl.textContent = '合計: ?';
+        } else {
+          dealerCardsEl.innerHTML = state.dealerHand.map((card, idx) => {
+            const isHidden = state.dealerHidden && idx === 1;
+            const shouldAnim = animateNew && idx === state.dealerHand.length - 1 &&
+              (state.phase !== 'dealing' || (state.lastDealtTarget && state.lastDealtTarget.type === 'dealer'));
+            return createCardHTML(card, isHidden, shouldAnim, false);
+          }).join('');
+
+          if (state.dealerHidden) {
+            const firstVal = getCardRankValue(state.dealerHand[0]);
+            dealerScoreEl.textContent = `合計: ${firstVal} + ?`;
+          } else {
+            const dVal = calcHandValue(state.dealerHand);
+            if (isNaturalBlackjack(state.dealerHand)) dealerScoreEl.textContent = '合計: 21 ★BJ';
+            else if (dVal > 21) dealerScoreEl.textContent = `合計: ${dVal} オーバー`;
+            else dealerScoreEl.textContent = `合計: ${dVal}`;
+          }
+        }
+      }
+
+      // 2. 左右座席描画
+      renderCpuPlayers();
+
+      // 3. 自分（または現在の手番プレイヤー）エリアの描画
+      const playerWrapper = document.getElementById('player-hands-wrapper');
+      const rankMap = getCurrentRankMap();
+      const focusHuman = getActiveFocusHuman();
+      const focusIdx = state.mode === 'online'
+        ? net.mySeat
+        : (state.mode === 'party'
+            ? (state.phase === 'select' ? state.wagerTurnIndex : state.playingHumanIndex)
+            : 0);
+      const myRankBadge = (state.mode === 'party' || state.mode === 'online')
+        ? createRankBadgeHTML(rankMap[`human_${focusIdx}`])
+        : createRankBadgeHTML(rankMap['me']);
+      const currentAvatar = focusHuman ? focusHuman.icon : state.playerAvatar;
+      const currentName = focusHuman ? focusHuman.name : 'あなた';
+      const currentPoints = focusHuman ? focusHuman.points : state.points;
+      const currentHands = focusHuman ? focusHuman.hands : state.playerHands;
+
+      if (playerWrapper) {
+        if (currentHands.length === 0) {
+          const isSpectating = currentPoints <= 0 && hasActiveCpuRemaining() && state.phase !== 'select';
+          const statusMsg = currentPoints <= 0
+            ? (state.phase === 'select' ? '💸 ポイント0pt（観戦スキップ）' : '👀 他のプレイヤーの勝負を観戦中...')
+            : (state.mode === 'online'
+                ? (focusHuman && focusHuman.wagerReady ? `✅ ${focusHuman.wager} pt で決定済み！他メンバー待ち...` : 'チャレンジptを決めて「カードを配る」を押そう！')
+                : (state.mode === 'party' ? `${currentName} のチャレンジptを決定しよう！` : 'チャレンジptを選んで「カードを配る」を押そう！'));
+
+          playerWrapper.innerHTML = `
+            <div class="bg-black/35 border-2 border-amber-300/45 rounded-2xl p-3 flex flex-col items-center min-w-[230px] sm:min-w-[270px] shadow-lg">
+              <div class="w-full flex items-center justify-between gap-2 mb-2 px-1 border-b border-amber-200/20 pb-1.5">
+                <div class="flex items-center gap-1.5">
+                  ${myRankBadge}
+                  <span class="text-base">${currentAvatar}</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-amber-100">${currentName}</span>
+                </div>
+                <span class="text-xs sm:text-sm font-black text-amber-300">所持: <span id="player-points">${currentPoints}</span> pt</span>
+              </div>
+              <div class="min-h-[76px] flex items-center justify-center text-center px-2">
+                <p class="text-xs font-bold ${isSpectating ? 'text-sky-200' : 'text-emerald-100/85'}">${statusMsg}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          playerWrapper.innerHTML = currentHands.map((hand, hIdx) => {
+            const isMyOnlineTurn = state.mode !== 'online' || state.playingHumanIndex === net.mySeat;
+            const isActive = state.phase === 'playing' && isMyOnlineTurn && state.activeHandIndex === hIdx && currentHands.length > 1;
+            const val = calcHandValue(hand.cards);
+            let scoreText = `${val}`;
+            if (isNaturalBlackjack(hand.cards) && currentHands.length === 1) scoreText = '21 ★BJ';
+            else if (val > 21) scoreText = `${val} オーバー`;
+
+            let resultBadge = '';
+            if (hand.result) {
+              const rColor = hand.result.type === 'win' || hand.result.type === 'blackjack'
+                ? 'bg-amber-400 text-stone-950'
+                : hand.result.type === 'draw'
+                  ? 'bg-sky-500 text-white'
+                  : 'bg-rose-600 text-white';
+              resultBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${rColor} shadow">${hand.result.label}</span>`;
+            }
+
+            const borderStyle = isActive
+              ? 'border-amber-300 ring-2 ring-amber-300/70 bg-black/45'
+              : 'border-amber-300/45 bg-black/35';
+
+            const handTitle = currentHands.length > 1 ? `${currentName}（手札 ${hIdx + 1}）` : currentName;
+
+            return `
+              <div class="${borderStyle} border-2 rounded-2xl p-2.5 sm:p-3 flex flex-col items-center min-w-[220px] sm:min-w-[260px] shadow-lg transition">
+                <div class="w-full flex items-center justify-between gap-2 mb-2 px-1 border-b border-amber-200/20 pb-1.5">
+                  <div class="flex items-center gap-1.5">
+                    ${hIdx === 0 ? myRankBadge : ''}
+                    <span class="text-base">${currentAvatar}</span>
+                    <span class="text-xs sm:text-sm font-extrabold text-amber-100">${handTitle}</span>
+                  </div>
+                  <span class="text-xs sm:text-sm font-black text-amber-300">所持: <span id="${hIdx === 0 ? 'player-points' : ''}">${currentPoints}</span> pt</span>
+                </div>
+
+                <div class="flex items-center justify-center gap-1.5 sm:gap-2 min-h-[86px] sm:min-h-[100px] flex-wrap">
+                  ${hand.cards.map((c, cIdx) => {
+                    const shouldAnim = animateNew && cIdx === hand.cards.length - 1 &&
+                      (state.phase !== 'dealing' ||
+                        (state.lastDealtTarget &&
+                          ((state.lastDealtTarget.type === 'player' && hIdx === state.activeHandIndex) ||
+                           (state.lastDealtTarget.type === 'partyHuman' && state.lastDealtTarget.index === focusIdx && hIdx === state.activeHandIndex))));
+                    return createCardHTML(c, false, shouldAnim, false);
+                  }).join('')}
+                </div>
+
+                <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
+                  <span class="bg-stone-900/90 text-amber-200 text-xs font-extrabold px-3 py-0.5 rounded-full border border-white/20">
+                    合計: ${scoreText}
+                  </span>
+                  <span class="text-xs font-extrabold text-amber-300">
+                    チャレンジ ${hand.wager} pt
+                  </span>
+                  ${resultBadge}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 4. 下部コントロールパネルの切り替えとボタン状態更新
+      const phaseSelectEl = document.getElementById('phase-select-points');
+      const phasePlayingEl = document.getElementById('phase-playing');
+      const phaseEndEl = document.getElementById('phase-round-end');
+      const wagerOverlayEl = document.getElementById('wager-overlay');
+      const overlayPartyCard = document.getElementById('wager-overlay-party-card');
+      const overlayOnlineStatus = document.getElementById('wager-overlay-online-status');
+      const overlayOnlineChips = document.getElementById('wager-overlay-online-chips');
+      const overlayTitleEl = document.getElementById('wager-overlay-title');
+
+      phaseSelectEl.classList.add('hidden');
+      phasePlayingEl.classList.add('hidden');
+      phaseEndEl.classList.add('hidden');
+
+      if (state.phase === 'select') {
+        phaseSelectEl.classList.remove('hidden');
+        if (wagerOverlayEl) wagerOverlayEl.classList.remove('hidden');
+
+        const footerStatusEl = document.getElementById('footer-wager-status');
+        const overlayRoundEl = document.getElementById('wager-overlay-round');
+        const overlayPtsEl = document.getElementById('wager-overlay-points');
+        const overlaySubEl = document.getElementById('wager-overlay-subtitle');
+
+        if (footerStatusEl) {
+          footerStatusEl.innerHTML = state.mode === 'party'
+            ? `✨ <strong>${currentAvatar} ${currentName}</strong> のポイント設定待ち（所持：<span id="footer-points-display" class="text-amber-300 font-black">${currentPoints}</span> pt）`
+            : `✨ チャレンジptの決定待ち（所持：<span id="footer-points-display" class="text-amber-300 font-black">${currentPoints}</span> pt）`;
+        }
+        if (overlayRoundEl) overlayRoundEl.textContent = `${state.round} / ${state.maxRounds}`;
+        if (overlayPtsEl) overlayPtsEl.textContent = currentPoints;
+
+        if (overlayOnlineStatus) {
+          if (state.mode === 'online') {
+            overlayOnlineStatus.classList.remove('hidden');
+            if (overlayOnlineChips) {
+              overlayOnlineChips.innerHTML = state.humanPlayers.map(hp => {
+                const done = hp.points <= 0 || hp.wagerReady;
+                return done
+                  ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/35 border border-emerald-300/60 text-emerald-100 text-[10px] font-black">✓ ${hp.icon} ${hp.name}</span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-black/40 border border-white/15 text-amber-100/75 text-[10px] font-bold">⏳ ${hp.icon} ${hp.name}</span>`;
+              }).join('');
+            }
+          } else {
+            overlayOnlineStatus.classList.add('hidden');
+          }
+        }
+
+        if (overlayPartyCard) {
+          if (state.mode === 'party') {
+            overlayPartyCard.classList.remove('hidden');
+            const progressEl = document.getElementById('wager-overlay-party-progress');
+            const avatarEl = document.getElementById('wager-overlay-party-avatar');
+            const stepEl = document.getElementById('wager-overlay-party-step');
+            const nameEl = document.getElementById('wager-overlay-party-name');
+
+            if (avatarEl) avatarEl.textContent = currentAvatar;
+            if (stepEl) stepEl.textContent = `👥 入力順：${state.wagerTurnIndex + 1} / ${state.humanPlayers.length}人目`;
+            if (nameEl) nameEl.textContent = `${currentName} のポイント設定`;
+            if (overlayTitleEl) overlayTitleEl.classList.add('hidden');
+
+            if (progressEl) {
+              progressEl.innerHTML = state.humanPlayers.map((hp, idx) => {
+                const isCurrent = idx === state.wagerTurnIndex;
+                const isDone = idx < state.wagerTurnIndex;
+                if (isCurrent) {
+                  return `<span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[11px] font-black ring-2 ring-white shadow">▶ ${hp.icon} ${hp.name}</span>`;
+                }
+                if (isDone) {
+                  return `<span class="px-2 py-0.5 rounded-full bg-emerald-500/35 border border-emerald-300/60 text-emerald-100 text-[10px] font-extrabold">✓ ${hp.icon} ${hp.name}</span>`;
+                }
+                return `<span class="px-2 py-0.5 rounded-full bg-black/35 border border-white/15 text-amber-100/65 text-[10px] font-bold">${hp.icon} ${hp.name}</span>`;
+              }).join('');
+            }
+          } else {
+            overlayPartyCard.classList.add('hidden');
+            if (overlayTitleEl) overlayTitleEl.classList.remove('hidden');
+          }
+        }
+
+        const isLastPartyWager = state.mode === 'party' && state.wagerTurnIndex >= state.humanPlayers.length - 1;
+        const isOnlineAlreadySubmitted = state.mode === 'online' && focusHuman && focusHuman.wagerReady;
+        const isSpectating = currentPoints <= 0 && hasActiveCpuRemaining();
+        const stepperValEl = document.getElementById('stepper-wager-value');
+        const btnDown = document.getElementById('btn-wager-down');
+        const btnUp = document.getElementById('btn-wager-up');
+        const btnMin = document.getElementById('btn-wager-min');
+        const btnMax = document.getElementById('btn-wager-max');
+        const dealBtn = document.getElementById('deal-btn');
+
+        if (isOnlineAlreadySubmitted) {
+          stepperValEl.textContent = String(focusHuman.wager);
+          btnDown.disabled = true;
+          btnUp.disabled = true;
+          btnMin.disabled = true;
+          btnMax.disabled = true;
+          dealBtn.disabled = true;
+          dealBtn.textContent = '⏳ 他のメンバーの決定を待っています...';
+          if (overlaySubEl) overlaySubEl.innerHTML = `✅ <strong>${focusHuman.wager} pt</strong> で決定済みです！全員揃うと自動で配られます`;
+        } else if (isSpectating) {
+          state.selectedWager = 0;
+          stepperValEl.textContent = '0';
+          btnDown.disabled = true;
+          btnUp.disabled = true;
+          btnMin.disabled = true;
+          btnMax.disabled = true;
+          dealBtn.disabled = false;
+          dealBtn.textContent = state.mode === 'party' && !isLastPartyWager
+            ? '👀 観戦スキップ（次の人へ）'
+            : '👀 観戦してラウンド進行';
+          if (overlaySubEl) overlaySubEl.innerHTML = '💸 ポイント0ptのため観戦モードで進行します';
+        } else {
+          const minWager = Math.min(50, currentPoints);
+          const maxWager = Math.floor(currentPoints / 50) * 50 || currentPoints;
+          if (currentPoints > 0) {
+            state.selectedWager = Math.max(minWager, Math.min(maxWager, state.selectedWager || minWager));
+          } else {
+            state.selectedWager = 0;
+          }
+
+          stepperValEl.textContent = state.selectedWager;
+          btnDown.disabled = state.selectedWager <= minWager;
+          btnUp.disabled = state.selectedWager >= maxWager;
+          btnMin.disabled = state.selectedWager <= minWager;
+          btnMax.disabled = state.selectedWager >= maxWager;
+          dealBtn.disabled = state.selectedWager <= 0 || state.selectedWager > currentPoints;
+          if (state.mode === 'party') {
+            dealBtn.textContent = isLastPartyWager
+              ? '決定してカードを配る'
+              : `決定して次の人（${state.humanPlayers[state.wagerTurnIndex + 1].name}）へ`;
+          } else {
+            dealBtn.textContent = '決定してカードを配る';
+          }
+          if (overlaySubEl) overlaySubEl.innerHTML = `現在の所持ポイント：<span class="text-amber-300 font-black">${currentPoints}</span> pt`;
+        }
+      } else {
+        if (wagerOverlayEl) wagerOverlayEl.classList.add('hidden');
+      }
+
+      if (state.phase === 'playing') {
+        phasePlayingEl.classList.remove('hidden');
+        const btnHit = document.getElementById('btn-hit');
+        const btnStand = document.getElementById('btn-stand');
+        const btnDouble = document.getElementById('btn-double');
+        const btnSplit = document.getElementById('btn-split');
+        const hintEl = document.getElementById('action-hint-text');
+
+        // 通信対戦で自分の手番でない場合はロックして手番プレイヤー名を表示
+        if (state.mode === 'online' && state.playingHumanIndex !== net.mySeat) {
+          const activeTurnPlayer = state.humanPlayers[state.playingHumanIndex];
+          btnHit.disabled = true;
+          btnStand.disabled = true;
+          btnDouble.disabled = true;
+          btnSplit.disabled = true;
+          btnSplit.classList.remove('ring-2', 'ring-amber-300', 'animate-pulse');
+          if (hintEl && activeTurnPlayer) {
+            hintEl.textContent = `⏳ ただいま【${activeTurnPlayer.icon} ${activeTurnPlayer.name}】のアクション選択中です...`;
+          }
+        } else {
+          const hand = currentHands[state.activeHandIndex];
+          const canDouble = hand && hand.cards.length === 2 && currentPoints >= hand.wager;
+          const canSplit = hand &&
+            currentHands.length === 1 &&
+            hand.cards.length === 2 &&
+            getCardRankValue(hand.cards[0]) === getCardRankValue(hand.cards[1]) &&
+            currentPoints >= hand.wager;
+
+          btnHit.disabled = !hand;
+          btnStand.disabled = !hand;
+          btnDouble.disabled = !canDouble;
+          btnSplit.disabled = !canSplit;
+
+          if (canSplit) {
+            btnSplit.classList.add('ring-2', 'ring-amber-300', 'animate-pulse');
+          } else {
+            btnSplit.classList.remove('ring-2', 'ring-amber-300', 'animate-pulse');
+          }
+
+          if (hintEl && hand) {
+            const turnPrefix = (state.mode === 'party' || state.mode === 'online') ? `【${currentAvatar} ${currentName} の手番】 ` : '';
+            const hints = [];
+            if (!canDouble) {
+              hints.push(hand.cards.length !== 2 ? '※2倍は最初の2枚のみ' : '※2倍には同額の所持ptが必要');
+            }
+            if (!canSplit) {
+              if (currentHands.length > 1) hints.push('※分割済み');
+              else if (hand.cards.length !== 2 || getCardRankValue(hand.cards[0]) !== getCardRankValue(hand.cards[1])) {
+                hints.push('※分割は同じ数字ペア時のみ');
+              } else {
+                hints.push('※分割には同額の所持ptが必要');
+              }
+            }
+            hintEl.textContent = turnPrefix + (hints.length > 0 ? hints.join(' ／ ') : '✨「2倍アタック」「ペア分割」どちらも使用可能！');
+          }
+        }
+      } else if (state.phase === 'end') {
+        phaseEndEl.classList.remove('hidden');
+        const nextBtn = document.getElementById('next-round-btn');
+        const roundEndTitle = document.getElementById('round-end-title');
+        const roundEndLeader = document.getElementById('round-end-leader');
+        const anyPointsLeft = (state.mode === 'party' || state.mode === 'online')
+          ? state.humanPlayers.some(p => p.points > 0)
+          : (state.points > 0 || hasActiveCpuRemaining());
+        const willFinish = state.round >= state.maxRounds || !anyPointsLeft;
+
+        if (roundEndTitle) {
+          roundEndTitle.textContent = willFinish
+            ? `🏁 全${state.round}ラウンド終了！`
+            : `✅ ラウンド ${state.round} / ${state.maxRounds} 終了！（残り ${state.maxRounds - state.round} 戦）`;
+        }
+        if (roundEndLeader) {
+          if (state.mode === 'party' || state.mode === 'online') {
+            const topP = [...state.humanPlayers].sort((a, b) => b.points - a.points)[0];
+            roundEndLeader.textContent = topP ? `現在の暫定1位：${topP.icon} ${topP.name}（${topP.points} pt）` : '';
+          } else {
+            const allList = [
+              { name: `${state.playerAvatar} あなた`, points: state.points },
+              ...state.cpuPlayers.map(c => ({ name: `${c.icon} ${c.name}`, points: c.points }))
+            ].sort((a, b) => b.points - a.points);
+            roundEndLeader.textContent = `現在の暫定1位：${allList[0].name}（${allList[0].points} pt）`;
+          }
+        }
+        if (state.mode === 'online' && !net.isHost) {
+          nextBtn.disabled = true;
+          nextBtn.textContent = '⏳ ホストの進行待ち...';
+        } else {
+          nextBtn.disabled = false;
+          nextBtn.textContent = willFinish ? '🏆 最終結果発表へ ▶' : `第${state.round + 1}ラウンドへ ▶`;
+        }
+      }
+    }
+
+    /* ==================== チャレンジptステッパー操作 ==================== */
+    let wagerHoldTimeout = null;
+    let wagerHoldInterval = null;
+
+    function stopWagerHold() {
+      if (wagerHoldTimeout) {
+        clearTimeout(wagerHoldTimeout);
+        wagerHoldTimeout = null;
+      }
+      if (wagerHoldInterval) {
+        clearInterval(wagerHoldInterval);
+        wagerHoldInterval = null;
+      }
+    }
+
+    function startWagerHold(delta) {
+      stopWagerHold();
+      stepChallengePoints(delta);
+      wagerHoldTimeout = setTimeout(() => {
+        wagerHoldInterval = setInterval(() => {
+          stepChallengePoints(delta * 2);
+        }, 75);
+      }, 320);
+    }
+
+    function stepChallengePoints(delta) {
+      if (state.phase !== 'select') return;
+      const focusHuman = getActiveFocusHuman();
+      const availPts = focusHuman ? focusHuman.points : state.points;
+      const step = 50;
+      const minWager = Math.min(step, availPts);
+      const maxWager = Math.floor(availPts / step) * step || availPts;
+      const next = Math.max(minWager, Math.min(maxWager, state.selectedWager + delta));
+      if (next !== state.selectedWager) {
+        state.selectedWager = next;
+        SoundFX.token();
+        renderBoard();
+      } else {
+        stopWagerHold();
+      }
+    }
+
+    function setMinChallengePoints() {
+      if (state.phase !== 'select') return;
+      const focusHuman = getActiveFocusHuman();
+      const availPts = focusHuman ? focusHuman.points : state.points;
+      const minWager = Math.min(50, availPts);
+      if (state.selectedWager !== minWager) {
+        state.selectedWager = minWager;
+        SoundFX.select();
+        renderBoard();
+      }
+    }
+
+    function setMaxChallengePoints() {
+      if (state.phase !== 'select') return;
+      const focusHuman = getActiveFocusHuman();
+      const availPts = focusHuman ? focusHuman.points : state.points;
+      const maxWager = Math.floor(availPts / 50) * 50 || availPts;
+      if (state.selectedWager !== maxWager) {
+        state.selectedWager = maxWager;
+        SoundFX.token();
+        renderBoard();
+      }
+    }
+
+    /* ==================== CPU思考ポイント決定 ==================== */
+    function decideCpuWager(cpu) {
+      if (cpu.points <= 0) return 0;
+      const maxUnit = Math.floor(cpu.points / 50) * 50 || cpu.points;
+      if (maxUnit <= 100) return maxUnit;
+
+      const allScores = [state.points, ...state.cpuPlayers.map(c => c.points)];
+      const topScore = Math.max(...allScores);
+      const roundsLeft = state.maxRounds - state.round + 1;
+      const isTrailing = cpu.points < topScore;
+
+      if (roundsLeft === 1 && isTrailing) {
+        return maxUnit;
+      }
+
+      let ratioMin = 0.25;
+      let ratioMax = 0.6;
+      if (cpu.style === 'aggressive') {
+        ratioMin = 0.35;
+        ratioMax = 0.75;
+      } else if (cpu.style === 'active') {
+        ratioMin = 0.4;
+        ratioMax = 0.9;
+      }
+      if (roundsLeft <= 2 && isTrailing) {
+        ratioMin = Math.max(ratioMin, 0.55);
+        ratioMax = 1.0;
+      }
+
+      const ratio = ratioMin + Math.random() * (ratioMax - ratioMin);
+      const raw = Math.round((cpu.points * ratio) / 50) * 50;
+      return Math.max(100, Math.min(maxUnit, raw));
+    }
+
+    /* ==================== ラウンド開始＆配布進行 ==================== */
+    function startRound() {
+      if (state.phase === 'dealing') return;
+
+      // 通信対戦モード：各自が自分のチャレンジptを確定してホストへ集約
+      if (state.mode === 'online') {
+        const me = state.humanPlayers[net.mySeat];
+        if (!me || me.wagerReady) return;
+        const isMeSpectating = me.points <= 0;
+        const chosenWager = isMeSpectating ? 0 : state.selectedWager;
+        if (!isMeSpectating && (chosenWager <= 0 || chosenWager > me.points)) return;
+
+        me.wager = chosenWager;
+        me.wagerReady = true;
+        SoundFX.token();
+        renderBoard();
+
+        if (net.isHost) {
+          checkAllOnlineWagersReady();
+        } else {
+          sendToHost({
+            type: 'online_wager_submit',
+            clientId: net.myClientId,
+            wager: chosenWager
+          });
+        }
+        return;
+      }
+
+      // 1台で友だち対戦モード：1人ずつチャレンジptを確定して次へ回す
+      if (state.mode === 'party') {
+        const curPlayer = state.humanPlayers[state.wagerTurnIndex];
+        if (!curPlayer) return;
+        const isCurSpectating = curPlayer.points <= 0;
+        if (!isCurSpectating && (state.selectedWager <= 0 || state.selectedWager > curPlayer.points)) return;
+
+        curPlayer.wager = isCurSpectating ? 0 : state.selectedWager;
+        SoundFX.token();
+
+        if (state.wagerTurnIndex < state.humanPlayers.length - 1) {
+          state.wagerTurnIndex++;
+          const nextP = state.humanPlayers[state.wagerTurnIndex];
+          if (nextP.points > 0) {
+            const minW = Math.min(50, nextP.points);
+            state.selectedWager = Math.max(minW, Math.min(100, nextP.points));
+          } else {
+            state.selectedWager = 0;
+          }
+          renderBoard();
+          return;
+        }
+
+        const wagerOverlayEl = document.getElementById('wager-overlay');
+        if (wagerOverlayEl) wagerOverlayEl.classList.add('hidden');
+
+        hideBanner();
+        state.phase = 'dealing';
+        renderBoard();
+
+        showLoadingScreen(`ラウンド ${state.round} 全員の決定完了！`, 'デッキをシャッフルして配っています', () => {
+          beginDealingPartyCards();
+        });
+        return;
+      }
+
+      const isSpectating = state.points <= 0 && hasActiveCpuRemaining();
+      if (!isSpectating && (state.selectedWager <= 0 || state.selectedWager > state.points)) return;
+
+      const wagerOverlayEl = document.getElementById('wager-overlay');
+      if (wagerOverlayEl) wagerOverlayEl.classList.add('hidden');
+
+      hideBanner();
+      state.phase = 'dealing';
+      renderBoard();
+
+      const loadTitle = isSpectating
+        ? `ラウンド ${state.round} を準備しています...`
+        : `チャレンジ ${state.selectedWager} pt 確定！`;
+
+      showLoadingScreen(loadTitle, 'デッキをシャッフルして配っています', () => {
+        beginDealingCards(isSpectating);
+      });
+    }
+
+    function openWagerOverlay() {
+      if (state.phase !== 'select') return;
+      const wagerOverlayEl = document.getElementById('wager-overlay');
+      if (wagerOverlayEl) wagerOverlayEl.classList.remove('hidden');
+    }
+
+    function beginDealingCards(isSpectating) {
+      state.dealerHidden = true;
+      state.dealerHand = [];
+      const finalDealerHand = [drawCard(), drawCard()];
+
+      let finalPlayerCards = [];
+      if (isSpectating) {
+        state.playerHands = [];
+      } else {
+        state.points -= state.selectedWager;
+        state.playerHands = [{
+          cards: [],
+          wager: state.selectedWager,
+          done: false,
+          result: null
+        }];
+        finalPlayerCards = [drawCard(), drawCard()];
+      }
+      state.activeHandIndex = 0;
+
+      const finalCpuCards = state.cpuPlayers.map(cpu => {
+        cpu.result = null;
+        cpu.cards = [];
+        if (cpu.points <= 0) {
+          cpu.wager = 0;
+          return [];
+        }
+        const wager = decideCpuWager(cpu);
+        cpu.wager = wager;
+        cpu.points -= wager;
+        return [drawCard(), drawCard()];
+      });
+
+      renderBoard();
+
+      const dealQueue = [];
+      for (let pass = 0; pass < 2; pass++) {
+        if (!isSpectating && finalPlayerCards[pass]) {
+          dealQueue.push({ target: 'player', card: finalPlayerCards[pass] });
+        }
+        state.cpuPlayers.forEach((cpu, cIdx) => {
+          if (finalCpuCards[cIdx] && finalCpuCards[cIdx][pass]) {
+            dealQueue.push({ target: 'cpu', cpuIdx: cIdx, card: finalCpuCards[cIdx][pass] });
+          }
+        });
+        dealQueue.push({ target: 'dealer', card: finalDealerHand[pass] });
+      }
+
+      let step = 0;
+      const dealNext = () => {
+        if (state.phase !== 'dealing') return;
+        if (step >= dealQueue.length) {
+          state.lastDealtTarget = null;
+          setTimeout(() => finishDealingSoloPhase(isSpectating), 260);
+          return;
+        }
+        const item = dealQueue[step];
+        step++;
+        if (item.target === 'player' && state.playerHands[0]) {
+          state.playerHands[0].cards.push(item.card);
+          state.lastDealtTarget = { type: 'player', index: 0 };
+        } else if (item.target === 'cpu' && state.cpuPlayers[item.cpuIdx]) {
+          state.cpuPlayers[item.cpuIdx].cards.push(item.card);
+          state.lastDealtTarget = { type: 'cpu', index: item.cpuIdx };
+        } else if (item.target === 'dealer') {
+          state.dealerHand.push(item.card);
+          state.lastDealtTarget = { type: 'dealer', index: 0 };
+        }
+        SoundFX.card();
+        renderBoard(true);
+        setTimeout(dealNext, 230);
+      };
+
+      setTimeout(dealNext, 180);
+    }
+
+    function finishDealingSoloPhase(isSpectating) {
+      const dealerBJ = isNaturalBlackjack(state.dealerHand);
+
+      if (isSpectating || !state.playerHands || state.playerHands.length === 0) {
+        playCpuTurns();
+        state.phase = 'dealer';
+        state.dealerHidden = false;
+        renderBoard();
+        const allCpuBust = state.cpuPlayers.every(c => c.cards.length === 0 || calcHandValue(c.cards) > 21);
+        if (allCpuBust || dealerBJ) {
+          setTimeout(resolveAllHands, 500);
+        } else {
+          setTimeout(dealerTurnStep, 550);
+        }
+        return;
+      }
+
+      const playerBJ = isNaturalBlackjack(state.playerHands[0].cards);
+      if (playerBJ || dealerBJ) {
+        state.playerHands[0].done = true;
+        playCpuTurns();
+        state.phase = 'dealer';
+        state.dealerHidden = false;
+        renderBoard();
+        setTimeout(resolveAllHands, 550);
+        return;
+      }
+
+      state.phase = 'playing';
+      renderBoard();
+    }
+
+    function beginDealingPartyCards() {
+      state.dealerHidden = true;
+      state.dealerHand = [];
+      const finalDealerHand = [drawCard(), drawCard()];
+
+      const finalHumanCards = state.humanPlayers.map(hp => {
+        if (hp.points <= 0 || hp.wager <= 0) {
+          hp.hands = [];
+          return [];
+        }
+        hp.points -= hp.wager;
+        hp.hands = [{
+          cards: [],
+          wager: hp.wager,
+          done: false,
+          result: null
+        }];
+        return [drawCard(), drawCard()];
+      });
+
+      const firstActiveIdx = state.humanPlayers.findIndex(hp => hp.hands.length > 0);
+      state.playingHumanIndex = firstActiveIdx !== -1 ? firstActiveIdx : 0;
+      state.activeHandIndex = 0;
+      renderBoard();
+      if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(false);
+
+      const dealQueue = [];
+      for (let pass = 0; pass < 2; pass++) {
+        state.humanPlayers.forEach((hp, hIdx) => {
+          if (finalHumanCards[hIdx] && finalHumanCards[hIdx][pass]) {
+            dealQueue.push({ target: 'partyHuman', humanIdx: hIdx, card: finalHumanCards[hIdx][pass] });
+          }
+        });
+        dealQueue.push({ target: 'dealer', card: finalDealerHand[pass] });
+      }
+
+      let step = 0;
+      const dealNext = () => {
+        if (state.phase !== 'dealing') return;
+        if (step >= dealQueue.length) {
+          state.lastDealtTarget = null;
+          setTimeout(finishDealingPartyPhase, 260);
+          return;
+        }
+        const item = dealQueue[step];
+        step++;
+        if (item.target === 'partyHuman' && state.humanPlayers[item.humanIdx].hands[0]) {
+          state.humanPlayers[item.humanIdx].hands[0].cards.push(item.card);
+          state.lastDealtTarget = { type: 'partyHuman', index: item.humanIdx };
+        } else if (item.target === 'dealer') {
+          state.dealerHand.push(item.card);
+          state.lastDealtTarget = { type: 'dealer', index: 0 };
+        }
+        SoundFX.card();
+        renderBoard(true);
+        if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(true);
+        setTimeout(dealNext, 230);
+      };
+
+      setTimeout(dealNext, 180);
+    }
+
+    function finishDealingPartyPhase() {
+      const dealerBJ = isNaturalBlackjack(state.dealerHand);
+
+      state.humanPlayers.forEach(hp => {
+        if (hp.hands.length > 0 && isNaturalBlackjack(hp.hands[0].cards)) {
+          hp.hands[0].done = true;
+        }
+      });
+
+      const nextHumanIdx = state.humanPlayers.findIndex(hp => hp.hands.some(h => !h.done));
+      if (dealerBJ || nextHumanIdx === -1) {
+        state.phase = 'dealer';
+        state.dealerHidden = false;
+        renderBoard();
+        if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(false);
+        setTimeout(resolveAllHands, 550);
+        return;
+      }
+
+      state.playingHumanIndex = nextHumanIdx;
+      state.activeHandIndex = 0;
+      state.phase = 'playing';
+      renderBoard();
+      if (state.mode === 'online' && net.isHost) {
+        broadcastOnlineGameState(false);
+        if (state.humanPlayers[nextHumanIdx].isCpu) {
+          setTimeout(() => runOnlineCpuTurn(nextHumanIdx), 500);
+        }
+      }
+    }
+
+    /* ==================== プレイヤーアクション ==================== */
+    function playerHit() {
+      if (state.phase !== 'playing') return;
+      if (state.mode === 'online' && !net.isHost) {
+        if (state.playingHumanIndex !== net.mySeat) return;
+        sendToHost({ type: 'online_action', clientId: net.myClientId, action: 'hit' });
+        return;
+      }
+
+      const focusHuman = state.mode === 'online'
+        ? state.humanPlayers[state.playingHumanIndex]
+        : getActiveFocusHuman();
+      const hands = focusHuman ? focusHuman.hands : state.playerHands;
+      const hand = hands[state.activeHandIndex];
+      hand.cards.push(drawCard());
+      SoundFX.card();
+
+      const val = calcHandValue(hand.cards);
+      if (val >= 21) {
+        hand.done = true;
+        renderBoard(true);
+        if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(true);
+        setTimeout(advanceHandOrDealer, 400);
+      } else {
+        renderBoard(true);
+        if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(true);
+      }
+    }
+
+    function playerStand() {
+      if (state.phase !== 'playing') return;
+      if (state.mode === 'online' && !net.isHost) {
+        if (state.playingHumanIndex !== net.mySeat) return;
+        sendToHost({ type: 'online_action', clientId: net.myClientId, action: 'stand' });
+        return;
+      }
+
+      const focusHuman = state.mode === 'online'
+        ? state.humanPlayers[state.playingHumanIndex]
+        : getActiveFocusHuman();
+      const hands = focusHuman ? focusHuman.hands : state.playerHands;
+      const hand = hands[state.activeHandIndex];
+      hand.done = true;
+      advanceHandOrDealer();
+    }
+
+    function playerDouble() {
+      if (state.phase !== 'playing') return;
+      if (state.mode === 'online' && !net.isHost) {
+        if (state.playingHumanIndex !== net.mySeat) return;
+        sendToHost({ type: 'online_action', clientId: net.myClientId, action: 'double' });
+        return;
+      }
+
+      const focusHuman = state.mode === 'online'
+        ? state.humanPlayers[state.playingHumanIndex]
+        : getActiveFocusHuman();
+      const hands = focusHuman ? focusHuman.hands : state.playerHands;
+      const availPts = focusHuman ? focusHuman.points : state.points;
+      const hand = hands[state.activeHandIndex];
+      if (!hand || hand.cards.length !== 2 || availPts < hand.wager) return;
+
+      if (focusHuman) {
+        focusHuman.points -= hand.wager;
+      } else {
+        state.points -= hand.wager;
+      }
+      hand.wager *= 2;
+      hand.cards.push(drawCard());
+      hand.done = true;
+      SoundFX.token();
+      renderBoard(true);
+      if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(true);
+
+      setTimeout(advanceHandOrDealer, 500);
+    }
+
+    function playerSplit() {
+      if (state.phase !== 'playing') return;
+      if (state.mode === 'online' && !net.isHost) {
+        if (state.playingHumanIndex !== net.mySeat) return;
+        sendToHost({ type: 'online_action', clientId: net.myClientId, action: 'split' });
+        return;
+      }
+
+      const focusHuman = state.mode === 'online'
+        ? state.humanPlayers[state.playingHumanIndex]
+        : getActiveFocusHuman();
+      const hands = focusHuman ? focusHuman.hands : state.playerHands;
+      const availPts = focusHuman ? focusHuman.points : state.points;
+      const hand = hands[0];
+      if (
+        !hand ||
+        hands.length !== 1 ||
+        hand.cards.length !== 2 ||
+        getCardRankValue(hand.cards[0]) !== getCardRankValue(hand.cards[1]) ||
+        availPts < hand.wager
+      ) return;
+
+      if (focusHuman) {
+        focusHuman.points -= hand.wager;
+      } else {
+        state.points -= hand.wager;
+      }
+      const card1 = hand.cards[0];
+      const card2 = hand.cards[1];
+
+      const splitHands = [
+        { cards: [card1, drawCard()], wager: hand.wager, done: false, result: null },
+        { cards: [card2, drawCard()], wager: hand.wager, done: false, result: null }
+      ];
+      if (focusHuman) {
+        focusHuman.hands = splitHands;
+      } else {
+        state.playerHands = splitHands;
+      }
+      state.activeHandIndex = 0;
+      SoundFX.card();
+      renderBoard(true);
+      if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(true);
+    }
+
+    function advanceHandOrDealer() {
+      if (state.mode === 'party' || state.mode === 'online') {
+        const curHuman = state.humanPlayers[state.playingHumanIndex];
+        const nextHandIdx = curHuman ? curHuman.hands.findIndex(h => !h.done) : -1;
+        if (nextHandIdx !== -1) {
+          state.activeHandIndex = nextHandIdx;
+          renderBoard();
+          if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(false);
+          return;
+        }
+
+        const nextHumanIdx = state.humanPlayers.findIndex(hp => hp.hands.some(h => !h.done));
+        if (nextHumanIdx !== -1) {
+          state.playingHumanIndex = nextHumanIdx;
+          state.activeHandIndex = state.humanPlayers[nextHumanIdx].hands.findIndex(h => !h.done);
+          SoundFX.select();
+          renderBoard();
+          if (state.mode === 'online' && net.isHost) {
+            broadcastOnlineGameState(false);
+            if (state.humanPlayers[nextHumanIdx].isCpu) {
+              setTimeout(() => runOnlineCpuTurn(nextHumanIdx), 500);
+            }
+          }
+          return;
+        }
+
+        const allBusted = state.humanPlayers.every(hp =>
+          hp.hands.length === 0 || hp.hands.every(h => calcHandValue(h.cards) > 21)
+        );
+        state.phase = 'dealer';
+        state.dealerHidden = false;
+        SoundFX.card();
+        renderBoard();
+        if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(false);
+
+        if (allBusted) {
+          setTimeout(resolveAllHands, 450);
+        } else {
+          setTimeout(dealerTurnStep, 550);
+        }
+        return;
+      }
+
+      const nextIdx = state.playerHands.findIndex(h => !h.done);
+      if (nextIdx !== -1) {
+        state.activeHandIndex = nextIdx;
+        renderBoard();
+        return;
+      }
+
+      playCpuTurns();
+
+      const allBusted = state.playerHands.every(h => calcHandValue(h.cards) > 21) &&
+        state.cpuPlayers.every(c => c.cards.length === 0 || calcHandValue(c.cards) > 21);
+
+      state.phase = 'dealer';
+      state.dealerHidden = false;
+      SoundFX.card();
+      renderBoard();
+
+      if (allBusted) {
+        setTimeout(resolveAllHands, 450);
+      } else {
+        setTimeout(dealerTurnStep, 550);
+      }
+    }
+
+    /* ==================== CPU＆親（ディーラー）進行 ==================== */
+    function playCpuTurns() {
+      const dealerUpVal = getCardRankValue(state.dealerHand[0]);
+      state.cpuPlayers.forEach(cpu => {
+        if (cpu.cards.length === 0) return;
+        let stopVal = 17;
+        if (cpu.style === 'aggressive') stopVal = dealerUpVal >= 7 ? 18 : 16;
+        else if (cpu.style === 'tactical') stopVal = dealerUpVal <= 6 ? 15 : 17;
+        else if (cpu.style === 'active') stopVal = 18;
+
+        while (calcHandValue(cpu.cards) < stopVal) {
+          cpu.cards.push(drawCard());
+        }
+      });
+    }
+
+    function dealerTurnStep() {
+      if (state.phase !== 'dealer') return;
+      const dVal = calcHandValue(state.dealerHand);
+      if (dVal < 17) {
+        state.dealerHand.push(drawCard());
+        SoundFX.card();
+        renderBoard(true);
+        if (state.mode === 'online' && net.isHost) broadcastOnlineGameState(true);
+        setTimeout(dealerTurnStep, 520);
+      } else {
+        setTimeout(resolveAllHands, 420);
+      }
+    }
+
+    /* ==================== 勝敗判定＆ポイント精算 ==================== */
+    function resolveAllHands() {
+      const dealerVal = calcHandValue(state.dealerHand);
+      const dealerBJ = isNaturalBlackjack(state.dealerHand);
+      const dealerBust = dealerVal > 21;
+
+      if (state.mode === 'party' || state.mode === 'online') {
+        const winners = [];
+        state.humanPlayers.forEach(hp => {
+          let returned = 0;
+          let wonThisRound = false;
+          hp.hands.forEach(hand => {
+            const pVal = calcHandValue(hand.cards);
+            const pBJ = isNaturalBlackjack(hand.cards) && hp.hands.length === 1;
+            if (pVal > 21) {
+              hand.result = { type: 'lose', label: 'オーバー' };
+            } else if (pBJ && !dealerBJ) {
+              const reward = Math.floor(hand.wager * 2.5);
+              returned += reward;
+              hand.result = { type: 'blackjack', label: `BJ勝利 +${reward}pt` };
+              wonThisRound = true;
+            } else if (dealerBJ && !pBJ) {
+              hand.result = { type: 'lose', label: '親のBJ' };
+            } else if (dealerBust || pVal > dealerVal) {
+              const reward = hand.wager * 2;
+              returned += reward;
+              hand.result = { type: 'win', label: `勝利 +${reward}pt` };
+              wonThisRound = true;
+            } else if (pVal === dealerVal) {
+              returned += hand.wager;
+              hand.result = { type: 'draw', label: '引き分け ±0pt' };
+            } else {
+              hand.result = { type: 'lose', label: '惜敗' };
+            }
+          });
+          hp.points += returned;
+          if (wonThisRound) winners.push(`${hp.icon}${hp.name}`);
+        });
+
+        state.phase = 'end';
+        renderBoard();
+
+        let bannerInfo = null;
+        if (winners.length > 0) {
+          SoundFX.win();
+          bannerInfo = {
+            text: `🎉 ラウンド勝者：${winners.join(' ＆ ')}！`,
+            colorClasses: 'bg-emerald-500 text-white border-emerald-200',
+            sound: 'win'
+          };
+        } else {
+          SoundFX.token();
+          bannerInfo = {
+            text: '🤖 親の勝ち（または引き分け）！次のラウンドへ進もう',
+            colorClasses: 'bg-stone-800 text-amber-200 border-amber-400/60',
+            sound: 'token'
+          };
+        }
+        showBanner(bannerInfo.text, bannerInfo.colorClasses);
+        if (state.mode === 'online' && net.isHost) {
+          broadcastOnlineGameState(false, bannerInfo);
+        }
+        return;
+      }
+
+      let totalReturned = 0;
+      let anyWin = false;
+      let anyBJ = false;
+
+      state.playerHands.forEach(hand => {
+        const pVal = calcHandValue(hand.cards);
+        const pBJ = isNaturalBlackjack(hand.cards) && state.playerHands.length === 1;
+        if (pVal > 21) {
+          hand.result = { type: 'lose', label: 'オーバー' };
+        } else if (pBJ && !dealerBJ) {
+          const reward = Math.floor(hand.wager * 2.5);
+          totalReturned += reward;
+          hand.result = { type: 'blackjack', label: `BJ勝利 +${reward}pt` };
+          anyWin = true;
+          anyBJ = true;
+        } else if (dealerBJ && !pBJ) {
+          hand.result = { type: 'lose', label: '親のBJ' };
+        } else if (dealerBust || pVal > dealerVal) {
+          const reward = hand.wager * 2;
+          totalReturned += reward;
+          hand.result = { type: 'win', label: `勝利 +${reward}pt` };
+          anyWin = true;
+        } else if (pVal === dealerVal) {
+          totalReturned += hand.wager;
+          hand.result = { type: 'draw', label: '引き分け ±0pt' };
+        } else {
+          hand.result = { type: 'lose', label: '惜敗' };
+        }
+      });
+      state.points += totalReturned;
+
+      // CPU精算
+      state.cpuPlayers.forEach(cpu => {
+        if (cpu.cards.length === 0) return;
+        const cVal = calcHandValue(cpu.cards);
+        const cBJ = isNaturalBlackjack(cpu.cards);
+        if (cVal > 21) {
+          cpu.result = { type: 'lose', label: 'オーバー' };
+        } else if (cBJ && !dealerBJ) {
+          const reward = Math.floor(cpu.wager * 2.5);
+          cpu.points += reward;
+          cpu.result = { type: 'blackjack', label: `BJ +${reward}pt` };
+        } else if (dealerBJ && !cBJ) {
+          cpu.result = { type: 'lose', label: '親のBJ' };
+        } else if (dealerBust || cVal > dealerVal) {
+          const reward = cpu.wager * 2;
+          cpu.points += reward;
+          cpu.result = { type: 'win', label: `勝利 +${reward}pt` };
+        } else if (cVal === dealerVal) {
+          cpu.points += cpu.wager;
+          cpu.result = { type: 'draw', label: '引き分け' };
+        } else {
+          cpu.result = { type: 'lose', label: '惜敗' };
+        }
+      });
+
+      state.phase = 'end';
+      renderBoard();
+
+      if (state.playerHands.length === 0) {
+        SoundFX.token();
+        showBanner('👀 観戦ラウンド終了！CPUの結果が決まりました', 'bg-sky-700 text-white border-sky-300');
+      } else if (anyBJ) {
+        SoundFX.win();
+        showBanner(`🎉 ナチュラル21達成！合計 +${totalReturned} pt 獲得！`, 'bg-amber-400 text-stone-950 border-white');
+      } else if (anyWin) {
+        SoundFX.win();
+        showBanner(`✨ あなたの勝ち！合計 +${totalReturned} pt 獲得！`, 'bg-emerald-500 text-white border-emerald-200');
+      } else if (totalReturned > 0) {
+        SoundFX.token();
+        showBanner('🤝 引き分け！チャレンジptが戻りました', 'bg-sky-600 text-white border-sky-200');
+      } else {
+        SoundFX.lose();
+        showBanner('💦 残念！親の勝ち…次のラウンドで取り返そう！', 'bg-rose-700 text-white border-rose-300');
+      }
+    }
+
+    /* ==================== 次ラウンド＆最終結果 ==================== */
+    function prepareNextRound() {
+      if (state.mode === 'online') {
+        if (!net.isHost) return;
+        const anyPointsLeft = state.humanPlayers.some(p => p.points > 0);
+        if (state.round >= state.maxRounds || !anyPointsLeft) {
+          showFinalResult();
+          broadcastToGuests({ type: 'final_result', humanPlayers: state.humanPlayers });
+          return;
+        }
+        state.round++;
+        state.dealerHand = [];
+        state.humanPlayers.forEach(hp => {
+          hp.hands = [];
+          hp.wager = 0;
+          hp.wagerReady = false;
+          if (hp.isCpu) {
+            hp.wager = decideOnlineCpuWager(hp);
+            hp.wagerReady = true;
+          }
+        });
+        const me = state.humanPlayers[net.mySeat];
+        if (me && me.points > 0) {
+          const minW = Math.min(50, me.points);
+          state.selectedWager = Math.max(minW, Math.min(100, me.points));
+        } else {
+          state.selectedWager = 0;
+        }
+        state.phase = 'select';
+        hideBanner();
+        renderBoard();
+        broadcastOnlineGameState(false);
+        return;
+      }
+
+      if (state.mode === 'party') {
+        const anyPointsLeft = state.humanPlayers.some(p => p.points > 0);
+        if (state.round >= state.maxRounds || !anyPointsLeft) {
+          showFinalResult();
+          return;
+        }
+        state.round++;
+        state.dealerHand = [];
+        state.humanPlayers.forEach(hp => {
+          hp.hands = [];
+          hp.wager = 0;
+        });
+        const firstWithPts = state.humanPlayers.findIndex(hp => hp.points > 0);
+        state.wagerTurnIndex = firstWithPts !== -1 ? firstWithPts : 0;
+        state.playingHumanIndex = state.wagerTurnIndex;
+        const activeP = state.humanPlayers[state.wagerTurnIndex];
+        if (activeP && activeP.points > 0) {
+          const minW = Math.min(50, activeP.points);
+          state.selectedWager = Math.max(minW, Math.min(100, activeP.points));
+        } else {
+          state.selectedWager = 0;
+        }
+        state.phase = 'select';
+        hideBanner();
+        renderBoard();
+        return;
+      }
+
+      const shouldEndGame = state.round >= state.maxRounds || (state.points <= 0 && !hasActiveCpuRemaining());
+      if (shouldEndGame) {
+        showFinalResult();
+        return;
+      }
+
+      state.round++;
+      state.dealerHand = [];
+      state.playerHands = [];
+      state.cpuPlayers.forEach(c => {
+        c.cards = [];
+        c.wager = 0;
+        c.result = null;
+      });
+      if (state.points > 0) {
+        const minW = Math.min(50, state.points);
+        state.selectedWager = Math.max(minW, Math.min(100, state.points));
+      } else {
+        state.selectedWager = 0;
+      }
+      state.phase = 'select';
+      hideBanner();
+      renderBoard();
+    }
+
+    function showFinalResult() {
+      const medalIcons = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+      const homeBtn = document.getElementById('final-home-btn');
+      const replayBtn = document.getElementById('final-replay-btn');
+
+      if (state.mode === 'online') {
+        if (homeBtn) homeBtn.textContent = '🚪 退出してホームへ';
+        if (replayBtn) {
+          replayBtn.textContent = net.isHost ? '🏠 待機ルームへ戻る' : '⏳ ホストの操作待ち';
+          replayBtn.disabled = !net.isHost;
+        }
+      } else {
+        if (homeBtn) homeBtn.textContent = '🏠 ホームへ戻る';
+        if (replayBtn) {
+          replayBtn.textContent = '🔄 もう一度遊ぶ';
+          replayBtn.disabled = false;
+        }
+      }
+
+      if (state.mode === 'party' || state.mode === 'online') {
+        const sorted = [...state.humanPlayers].sort((a, b) => b.points - a.points);
+        const topPlayer = sorted[0];
+        document.getElementById('final-score-text').textContent = `${topPlayer.icon} ${topPlayer.name}（${topPlayer.points} pt）`;
+        document.getElementById('final-trophy').textContent = '👑';
+        document.getElementById('final-rank-text').textContent = 'GRAND CHAMPION • 総合優勝';
+
+        const standingsEl = document.getElementById('final-standings-list');
+        standingsEl.classList.remove('hidden');
+        standingsEl.innerHTML = sorted.map((p, idx) => `
+          <div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl ${idx === 0 ? 'bg-gradient-to-r from-amber-400/35 to-yellow-300/20 border-2 border-amber-300 font-black text-amber-100 shadow' : 'bg-white/5 border border-white/10 text-amber-100/85'}">
+            <span class="flex items-center gap-1.5"><span>${medalIcons[idx] || `${idx + 1}位`}</span><span>${p.icon} ${p.name}</span></span>
+            <span class="font-black text-amber-300">${p.points} pt</span>
+          </div>
+        `).join('');
+
+        document.getElementById('final-comment').textContent = `全${state.round}ラウンドの名勝負お疲れさまでした！総合優勝は ${topPlayer.name} です！`;
+        openModal('final-modal');
+        SoundFX.win();
+        return;
+      }
+
+      const pts = state.points;
+      document.getElementById('final-score-text').textContent = `${pts} pt`;
+
+      const standingsEl = document.getElementById('final-standings-list');
+      if (state.cpuPlayers.length > 0) {
+        const all = [
+          { name: `${state.playerAvatar} あなた`, points: pts, isMe: true },
+          ...state.cpuPlayers.map(c => ({ name: `${c.icon} ${c.name}`, points: c.points, isMe: false }))
+        ].sort((a, b) => b.points - a.points);
+
+        const myRank = all.findIndex(x => x.isMe) + 1;
+        document.getElementById('final-trophy').textContent = myRank === 1 ? '👑' : (myRank === 2 ? '🥈' : '🎖️');
+        document.getElementById('final-rank-text').textContent = `FINAL STANDINGS • ${all.length}人中 ${myRank}位`;
+
+        standingsEl.classList.remove('hidden');
+        standingsEl.innerHTML = all.map((p, idx) => `
+          <div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl ${p.isMe ? 'bg-gradient-to-r from-amber-400/35 to-yellow-300/20 border-2 border-amber-300 font-black text-amber-100 shadow' : 'bg-white/5 border border-white/10 text-amber-100/85'}">
+            <span class="flex items-center gap-1.5"><span>${medalIcons[idx] || `${idx + 1}位`}</span><span>${p.name}</span></span>
+            <span class="font-black text-amber-300">${p.points} pt</span>
+          </div>
+        `).join('');
+      } else {
+        standingsEl.classList.add('hidden');
+        document.getElementById('final-trophy').textContent = pts >= 1500 ? '🏆' : (pts >= 1000 ? '🎉' : '🃏');
+        document.getElementById('final-rank-text').textContent = 'FINAL SCORE • 最終獲得ポイント';
+      }
+
+      let comment = 'ナイスファイト！また挑戦してみよう！';
+      if (pts >= 2500) comment = '圧巻の大勝利！まさにブラックジャックの達人です！';
+      else if (pts >= 1500) comment = '素晴らしい駆け引きで見事プラススコアを達成！';
+      else if (pts >= 1000) comment = '堅実なプレイでポイントを守り抜きました！';
+      else if (pts === 0) comment = 'ポイントが0になりました…次回リベンジだ！';
+      document.getElementById('final-comment').textContent = comment;
+
+      openModal('final-modal');
+      if (pts > 0) SoundFX.win();
+      else SoundFX.lose();
+    }
+
+    function handleFinalReplayClick() {
+      if (state.mode === 'online') {
+        if (!net.isHost) return;
+        net.inMatch = false;
+        closeModal('final-modal');
+        document.getElementById('game-screen').classList.add('hidden');
+        broadcastToGuests({ type: 'return_to_lobby' });
+        openOnlineLobbyOverlay();
+        broadcastLobbyState();
+        return;
+      }
+      resetFullGame(false);
+    }
+
+    function resetFullGame(autoDeal = false) {
+      closeModal('final-modal');
+
+      if (selectedGameMode === 'party') {
+        const humanPlayers = Array.from({ length: selectedPartyCount }, (_, i) => ({
+          name: partySetupProfiles[i].name || `プレイヤー${i + 1}`,
+          icon: partySetupProfiles[i].icon || AVATAR_CHOICES[i % AVATAR_CHOICES.length],
+          points: INITIAL_POINTS,
+          wager: 0,
+          hands: []
+        }));
+
+        state = {
+          mode: 'party',
+          round: 1,
+          maxRounds: selectedMaxRounds,
+          playerCount: selectedPartyCount + 1,
+          playerAvatar: selectedPlayerAvatar,
+          points: INITIAL_POINTS,
+          selectedWager: 100,
+          deck: buildDeck(),
+          dealerHand: [],
+          dealerHidden: true,
+          playerHands: [],
+          activeHandIndex: 0,
+          cpuPlayers: [],
+          humanPlayers,
+          wagerTurnIndex: 0,
+          playingHumanIndex: 0,
+          lastDealtTarget: null,
+          phase: 'select'
+        };
+        hideBanner();
+        renderBoard();
+        return;
+      }
+
+      const cpuCount = Math.max(0, selectedPlayerCount - 2);
+      const cpuPlayers = Array.from({ length: cpuCount }, (_, i) => ({
+        name: CPU_PROFILES[i].name,
+        icon: CPU_PROFILES[i].icon,
+        style: CPU_PROFILES[i].style,
+        points: INITIAL_POINTS,
+        wager: 0,
+        cards: [],
+        result: null
+      }));
+
+      state = {
+        mode: 'solo',
+        round: 1,
+        maxRounds: selectedMaxRounds,
+        playerCount: selectedPlayerCount,
+        playerAvatar: selectedPlayerAvatar,
+        points: INITIAL_POINTS,
+        selectedWager: 100,
+        deck: buildDeck(),
+        dealerHand: [],
+        dealerHidden: true,
+        playerHands: [],
+        activeHandIndex: 0,
+        cpuPlayers,
+        humanPlayers: [],
+        wagerTurnIndex: 0,
+        playingHumanIndex: 0,
+        lastDealtTarget: null,
+        phase: 'select'
+      };
+      hideBanner();
+      renderBoard();
+
+      if (autoDeal) {
+        setTimeout(() => {
+          startRound();
+        }, 250);
+      }
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (net.active && !net.isHost) {
+        sendToHost({ type: 'leave_room', clientId: net.myClientId });
+      }
+    });
+  </script>
+  <script>
+    /* ==================== 初期セットアップ ==================== */
+    state.deck = buildDeck();
+    state.selectedWager = 100;
+    renderPartyPlayersEditor();
+    renderHomeMembersPreview();
+  </script>
+</body>
+</html>
